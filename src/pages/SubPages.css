@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Unterseiten — Individuelle Redaktionelle Layouts
+   ========================================================================== */
+
+.editorial-section {
+  padding-block: clamp(3.75rem, 6.5vw, 6.25rem);
+}
+
+.two-col-editorial {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.two-col-editorial--reverse {
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
+.numbered-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--kmb-rule-dark);
+}
+
+.surface-dark .numbered-list {
+  border-top-color: var(--kmb-rule-light);
+}
+
+.numbered-list__item {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--kmb-rule-dark);
+}
+
+.surface-dark .numbered-list__item {
+  border-bottom-color: var(--kmb-rule-light);
+}
+
+.surface-dark .numbered-list__num {
+  color: var(--kmb-ivory);
+}
+
+.numbered-list__num {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--kmb-red);
+  font-weight: 500;
+}
+
+/* --- Filterleiste (scharf rechteckig, keine Pillen) --- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: clamp(2.5rem, 4.5vw, 4rem);
+}
+
+.filter-btn {
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--kmb-black);
+  background: transparent;
+  color: var(--kmb-black);
+  font-family: var(--font-cond);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.filter-btn:hover,
+.filter-btn--active {
+  background-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+}
+
+.surface-dark .filter-btn {
+  border-color: rgba(240, 237, 228, 0.35);
+  color: var(--kmb-ivory);
+}
+
+.surface-dark .filter-btn:hover,
+.surface-dark .filter-btn--active {
+  background-color: var(--kmb-red);
+  border-color: var(--kmb-red);
+  color: var(--kmb-white);
+}
+
+/* --- Sammlung: Asymmetrische Katalog-Strecke (kein gleichförmiges Raster) --- */
+.archive-spread {
+  display: grid;
+  gap: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.archive-entry {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: clamp(1.75rem, 4vw, 4rem);
+  align-items: start;
+  padding-top: 2rem;
+  border-top: 1px solid var(--kmb-rule-dark);
+}
+
+.archive-entry--alt {
+  grid-template-columns: 0.8fr 1.2fr;
+}
+
+.archive-entry--alt .archive-entry__media {
+  order: 2;
+}
+
+.archive-entry__img {
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.archive-entry__img--wide {
+  aspect-ratio: 16 / 10;
+}
+
+.archive-entry__img--tall {
+  aspect-ratio: 4 / 5;
+  max-height: 540px;
+}
+
+.archive-entry__img--square {
+  aspect-ratio: 4 / 3;
+}
+
+.archive-entry__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+  margin: 0.5rem 0 1rem;
+}
+
+/* --- Ausstellungen: Publikations-Spreads --- */
+.exhibition-lead-spread {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: start;
+}
+
+.exhibition-status {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border: 1.5px solid var(--kmb-red);
+  color: var(--kmb-red);
+  margin-bottom: 0.85rem;
+}
+
+.exhibition-archive-row {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--kmb-rule-dark);
+  align-items: start;
+}
+
+.exhibition-archive-row__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* --- Kinogeschichte: Übergroße Jahreszahlen & Wechselnde Kapitel --- */
+.history-chapter {
+  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+  overflow: hidden;
+}
+
+.history-chapter__grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.history-chapter__year {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(4.75rem, 11vw, 9.5rem);
+  line-height: 0.85;
+  color: var(--kmb-red);
+  margin-bottom: 0.75rem;
+}
+
+.history-chapter__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* --- Veranstaltungen: Chronik-Zeilen --- */
+.chronicle-item {
+  border-bottom: 1px solid var(--kmb-rule-dark);
+  padding-block: 1.75rem;
+}
+
+.chronicle-item__grid {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.chronicle-item__date {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
+  line-height: 1.05;
+  color: var(--kmb-black);
+}
+
+.chronicle-item__title {
+  font-family: var(--font-cond);
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin: 0 0 0.45rem;
+  line-height: 1.15;
+}
+
+.chronicle-item__desc {
+  margin: 0.75rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--kmb-muted-on-light);
+  max-width: 68ch;
+}
+
+/* --- Kontaktformular (scharf, redaktionell) --- */
+.kmb-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.kmb-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.kmb-field label {
+  font-family: var(--font-cond);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.kmb-field input,
+.kmb-field textarea {
+  width: 100%;
+  padding: 0.78rem 0.95rem;
+  border: 1.5px solid var(--kmb-black);
+  background-color: var(--kmb-white);
+  color: var(--kmb-black);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+}
+
+.kmb-field textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.notice-box {
+  border-left: 3px solid var(--kmb-red);
+  padding: 1.1rem 1.4rem;
+  background-color: rgba(163, 35, 40, 0.06);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .two-col-editorial,
+  .two-col-editorial--reverse,
+  .archive-entry,
+  .archive-entry--alt,
+  .exhibition-lead-spread,
+  .exhibition-archive-row,
+  .history-chapter__grid,
+  .chronicle-item__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-entry--alt .archive-entry__media {
+    order: 0;
+  }
+}

@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Kinomuseum Berlin e. V. — Design System Tokens
+   Farbpalette, Typografie, Abstände, Raster & analoge Textur-Tokens
+   ========================================================================== */
+
+:root {
+  /* Verbindliche Farbpalette */
+  --kmb-black: #111111;
+  --kmb-ivory: #f0ede4;
+  --kmb-red: #a32328;
+  --kmb-paper-gray: #b8b4ab;
+  --kmb-white: #ffffff;
+
+  /* Abgeleitete Linien & Kontrast-Opazitäten */
+  --kmb-rule-dark: rgba(17, 17, 17, 0.22);
+  --kmb-rule-dark-strong: rgba(17, 17, 17, 0.85);
+  --kmb-rule-light: rgba(240, 237, 228, 0.2);
+  --kmb-rule-light-strong: rgba(240, 237, 228, 0.65);
+  --kmb-muted-on-dark: #b8b4ab;
+  --kmb-muted-on-light: #4a4843;
+
+  /* Typografie (100% lokal über @fontsource eingebunden) */
+  --font-display: 'Anton', 'Barlow Condensed', Impact, sans-serif;
+  --font-cond: 'Barlow Condensed', 'Anton', sans-serif;
+  --font-serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+
+  /* Typografische Skala */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.875rem;
+  --text-2xl: clamp(2.25rem, 4.2vw, 3.75rem);
+  --text-3xl: clamp(3rem, 6.2vw, 5.5rem);
+  --text-hero: clamp(3.75rem, 10.2vw, 9.25rem);
+
+  /* Layout */
+  --max-width: 1400px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header-height: 78px;
+
+  /* Zeitverhalten */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}

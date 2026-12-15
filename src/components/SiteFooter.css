@@ -1,0 +1,149 @@
+.site-footer {
+  background-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+  border-top: 2px solid var(--kmb-red);
+  padding-top: clamp(3.5rem, 6vw, 5.5rem);
+  overflow: hidden;
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+  border-bottom: 1px solid var(--kmb-rule-light);
+}
+
+.site-footer__logo {
+  height: 58px;
+  width: auto;
+  filter: invert(1) hue-rotate(180deg) contrast(1.12);
+  mix-blend-mode: lighten;
+  margin-bottom: 1.15rem;
+}
+
+.site-footer__org {
+  font-family: var(--font-cond);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 0.45rem;
+}
+
+.site-footer__desc {
+  font-size: 0.88rem;
+  line-height: 1.68;
+  color: var(--kmb-paper-gray);
+  margin: 0 0 1.25rem;
+  max-width: 34ch;
+}
+
+.site-footer__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.site-footer__heading {
+  font-family: var(--font-cond);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kmb-red);
+  margin: 0 0 1rem;
+}
+
+.site-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.site-footer__link {
+  font-family: var(--font-cond);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--kmb-ivory);
+  transition: color 0.18s ease;
+}
+
+.site-footer__link:hover,
+.site-footer__link:focus-visible {
+  color: var(--kmb-red);
+}
+
+.site-footer__address {
+  font-style: normal;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--kmb-paper-gray);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.site-footer__address strong {
+  color: var(--kmb-ivory);
+  font-family: var(--font-cond);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  color: var(--kmb-paper-gray);
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.site-footer__legal a:hover {
+  color: var(--kmb-ivory);
+}
+
+/* Monumentaler typografischer Abschluss-Schriftzug */
+.site-footer__wordmark {
+  width: 100%;
+  padding: 0.5rem var(--gutter) 0;
+  line-height: 0.82;
+  user-select: none;
+  overflow: hidden;
+}
+
+.site-footer__wordmark-text {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 11.4vw, 11.5rem);
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: rgba(240, 237, 228, 0.12);
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .site-footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+  }
+}

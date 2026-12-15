@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Editorial Components: Buttons, Filmstrips, Halftone, Print Accents
+   ========================================================================== */
+
+/* Rechteckiger Museums-Button (keine abgerundeten Ecken, keine Pillen) */
+.kmb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.82rem 1.55rem;
+  font-family: var(--font-cond);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-editorial),
+    color 0.2s var(--ease-editorial),
+    border-color 0.2s var(--ease-editorial);
+}
+
+.kmb-btn--dark {
+  color: var(--kmb-black);
+  border-color: var(--kmb-black);
+}
+
+.kmb-btn--dark:hover,
+.kmb-btn--dark:focus-visible {
+  background-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+}
+
+.kmb-btn--light {
+  color: var(--kmb-ivory);
+  border-color: var(--kmb-ivory);
+}
+
+.kmb-btn--light:hover,
+.kmb-btn--light:focus-visible {
+  background-color: var(--kmb-ivory);
+  color: var(--kmb-black);
+}
+
+.kmb-btn--red {
+  color: var(--kmb-ivory);
+  border-color: var(--kmb-red);
+  background-color: transparent;
+}
+
+.kmb-btn--red:hover,
+.kmb-btn--red:focus-visible {
+  background-color: var(--kmb-red);
+  color: var(--kmb-white);
+}
+
+.kmb-btn--red-solid {
+  color: var(--kmb-white);
+  border-color: var(--kmb-red);
+  background-color: var(--kmb-red);
+}
+
+.kmb-btn--red-solid:hover,
+.kmb-btn--red-solid:focus-visible {
+  background-color: var(--kmb-black);
+  border-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+}
+
+/* ==========================================================================
+   35mm Filmstreifen-Perforation (horizontal & vertikal)
+   ========================================================================== */
+
+.filmstrip-divider {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  background-color: var(--kmb-black);
+  overflow: hidden;
+  border-top: 1px solid rgba(240, 237, 228, 0.12);
+  border-bottom: 1px solid rgba(240, 237, 228, 0.12);
+}
+
+.filmstrip-divider__track {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  width: max-content;
+  padding-inline: 12px;
+}
+
+.filmstrip-divider__hole {
+  width: 16px;
+  height: 12px;
+  background-color: var(--kmb-ivory);
+  opacity: 0.88;
+  flex-shrink: 0;
+}
+
+/* Vertikaler 35mm Filmstreifen (Referenzbild: rechts im Abschnitt "Das Museum") */
+.filmstrip-rail {
+  width: 44px;
+  background-color: var(--kmb-black);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding-block: 10px;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.filmstrip-rail__hole {
+  width: 22px;
+  height: 15px;
+  background-color: var(--kmb-ivory);
+}
+
+/* ==========================================================================
+   Historische Fotografien & Roter Halftone-Druckeffekt
+   ========================================================================== */
+
+.photo-bw {
+  filter: grayscale(1) contrast(1.16);
+}
+
+.halftone-red-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--kmb-red);
+}
+
+.halftone-red-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.38) brightness(0.92);
+  mix-blend-mode: multiply;
+}
+
+/* Echtes Halftone-Punktraster-Overlay */
+.halftone-red-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.32) 1px, transparent 1px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.72;
+}
+
+/* Überlagernde rote Druckfläche (Referenzbild links am Foto) */
+.red-print-block {
+  background-color: var(--kmb-red);
+  opacity: 0.86;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Historische Eintrittskarte / Archiv-Stempel-Box */
+.ticket-box {
+  position: relative;
+  border: 1.5px solid var(--kmb-black);
+  padding: 1.5rem 1.75rem;
+  background-color: var(--kmb-ivory);
+}
+
+.ticket-box--dark {
+  border-color: var(--kmb-paper-gray);
+  background-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+}
+
+.ticket-box__stub {
+  border-top: 1px dashed var(--kmb-rule-dark-strong);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+
+.ticket-box--dark .ticket-box__stub {
+  border-top-color: var(--kmb-rule-light-strong);
+}
+
+/* ==========================================================================
+   Seitenkopf für Unterseiten (Editorial Masthead)
+   ========================================================================== */
+
+.page-masthead {
+  padding-top: calc(var(--header-height) + clamp(3rem, 6vw, 5rem));
+  padding-bottom: clamp(2.75rem, 5vw, 4.5rem);
+  border-bottom: 1px solid var(--kmb-rule-light);
+}
+
+.page-masthead__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--kmb-paper-gray);
+  margin-bottom: 1.15rem;
+}
+
+.page-masthead__eyebrow-rule {
+  display: inline-block;
+  width: 36px;
+  height: 2px;
+  background-color: var(--kmb-red);
+}
+
+.page-masthead__title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7.2vw, 6.4rem);
+  line-height: 0.92;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--kmb-ivory);
+  margin: 0 0 1.25rem;
+}
+
+.page-masthead__lead {
+  max-width: 64ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1rem, 1.4vw, 1.22rem);
+  color: var(--kmb-paper-gray);
+  margin: 0;
+}
+
+/* Horizontale Archiv-Trennlinie */
+.archival-rule {
+  border: 0;
+  border-top: 1px solid var(--kmb-rule-dark);
+  margin: 0;
+}
+
+.archival-rule--light {
+  border-top-color: var(--kmb-rule-light);
+}
+
+/* Druck-Bildunterschrift */
+.caption-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--kmb-rule-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--kmb-muted-on-light);
+}
+
+.surface-dark .caption-meta {
+  border-top-color: var(--kmb-rule-light);
+  color: var(--kmb-paper-gray);
+}

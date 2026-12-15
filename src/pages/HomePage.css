@@ -1,0 +1,574 @@
+/* ==========================================================================
+   Startseite — Referenzbild-getreuer Hero & Redaktionelle Kapitel
+   ========================================================================== */
+
+/* --- 1. HERO-BEREICH --- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: var(--header-height);
+  background-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Historischer Ernemann-Filmprojektor rechts */
+.hero__projector-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__projector-img {
+  position: absolute;
+  top: 2%;
+  right: -2%;
+  width: min(64vw, 900px);
+  height: 104%;
+  object-fit: cover;
+  object-position: 54% 26%;
+  transform: scaleX(-1);
+  filter: grayscale(1) contrast(1.42) brightness(0.76);
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.08) 14%,
+    rgba(0, 0, 0, 0.55) 36%,
+    #000 62%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.08) 14%,
+    rgba(0, 0, 0, 0.55) 36%,
+    #000 62%,
+    #000 100%
+  );
+}
+
+/* Subtiler analoger Lichtstrahl vom Projektor nach links */
+.hero__light-beam {
+  position: absolute;
+  top: 12%;
+  right: 26%;
+  width: 58vw;
+  height: 68%;
+  pointer-events: none;
+  z-index: 1;
+  background: conic-gradient(
+    from 252deg at 96% 52%,
+    transparent 0deg,
+    rgba(240, 237, 228, 0.03) 6deg,
+    rgba(240, 237, 228, 0.14) 15deg,
+    rgba(240, 237, 228, 0.04) 24deg,
+    transparent 34deg
+  );
+  filter: blur(10px);
+  transform-origin: 96% 52%;
+}
+
+/* Abdunkelung links für maximale Typografie-Lesbarkeit */
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(17, 17, 17, 0.94) 0%,
+    rgba(17, 17, 17, 0.72) 44%,
+    rgba(17, 17, 17, 0.18) 76%,
+    rgba(17, 17, 17, 0.42) 100%
+  );
+}
+
+.hero__content {
+  position: relative;
+  z-index: 3;
+  padding-block: clamp(3.5rem, 8vh, 6rem) clamp(4.5rem, 9vh, 6.5rem);
+  max-width: min(68%, 820px);
+}
+
+.hero__headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.85rem, 10.6vw, 9.35rem);
+  line-height: 0.9;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  color: var(--kmb-ivory);
+  margin: 0;
+  /* Subtile analoge Druckkante */
+  text-shadow: 0 1px 0 rgba(17, 17, 17, 0.65);
+}
+
+.hero__headline-line {
+  display: block;
+}
+
+.hero__stroke-wrap {
+  margin-top: clamp(1rem, 2.2vh, 1.75rem);
+  margin-bottom: clamp(1.1rem, 2.5vh, 1.85rem);
+  width: clamp(180px, 28vw, 350px);
+}
+
+.hero__stroke-wrap .red-stroke {
+  width: 100%;
+  height: auto;
+}
+
+.hero__subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.55vw, 1.38rem);
+  line-height: 1.55;
+  color: var(--kmb-ivory);
+  margin: 0;
+  max-width: 44ch;
+}
+
+/* Minimalistischer Pfeil am unteren Rand */
+.hero__scroll-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--kmb-ivory);
+  opacity: 0.82;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hero__scroll-cue:hover,
+.hero__scroll-cue:focus-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(3px);
+}
+
+/* --- 2. ABSCHNITT "DAS MUSEUM" (Referenzbild-Doppelseite) --- */
+.museum-spread {
+  padding-block: clamp(3.5rem, 7vw, 6.25rem);
+  overflow: hidden;
+}
+
+.museum-spread__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) 210px;
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+}
+
+.museum-spread__photo-col {
+  position: relative;
+  padding-left: clamp(1.25rem, 2.8vw, 2.75rem);
+}
+
+.museum-spread__red-block {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  width: clamp(54px, 6.5vw, 96px);
+  height: 88%;
+  z-index: 2;
+}
+
+.museum-spread__photo-frame {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 16 / 10.5;
+  overflow: hidden;
+  background-color: var(--kmb-black);
+}
+
+.museum-spread__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.22) brightness(0.95);
+}
+
+.museum-spread__text-col {
+  max-width: 46ch;
+}
+
+.museum-spread__heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4.8vw, 4.35rem);
+  line-height: 0.94;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--kmb-black);
+  margin: 0 0 0.9rem;
+}
+
+.museum-spread__stroke {
+  width: 78px;
+  margin-bottom: 1.45rem;
+}
+
+.museum-spread__body {
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 1.2vw, 1.12rem);
+  line-height: 1.78;
+  color: var(--kmb-black);
+  margin: 0 0 2rem;
+}
+
+/* Angeschnittener Filmstreifen + Halftone-Foto am rechten Rand */
+.museum-spread__film-edge {
+  position: absolute;
+  top: -16%;
+  right: calc(var(--gutter) * -1 - 12px);
+  bottom: -16%;
+  width: clamp(190px, 19vw, 290px);
+  display: flex;
+  transform: rotate(4.2deg);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.museum-spread__halftone {
+  flex: 1;
+  height: 100%;
+}
+
+/* --- 3. KAPITEL: ANFASSEN · MITMACHEN · SCHAUEN --- */
+.pillars-section {
+  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+}
+
+.pillars-header {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--kmb-rule-light);
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3.5vw, 3.25rem);
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.pillar-item {
+  border-top: 2px solid var(--kmb-red);
+  padding-top: 1.35rem;
+}
+
+.pillar-item__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+  line-height: 1;
+  color: var(--kmb-ivory);
+  margin-bottom: 0.35rem;
+}
+
+.pillar-item__title {
+  font-family: var(--font-cond);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kmb-red);
+  margin: 0 0 0.85rem;
+}
+
+.pillar-item__text {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--kmb-paper-gray);
+  margin: 0;
+}
+
+.pillars-panorama {
+  position: relative;
+}
+
+.pillars-panorama__img {
+  width: 100%;
+  aspect-ratio: 21 / 8.5;
+  object-fit: cover;
+  filter: contrast(1.06);
+}
+
+/* --- 4. KAPITEL: ASYMMETRISCHER SAMMLUNGSEINBLICK --- */
+.collection-preview {
+  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+}
+
+.collection-preview__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.collection-asymmetric {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.collection-feature {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.collection-feature__img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.collection-feature__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3vw, 2.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.collection-side-stack {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: clamp(0rem, 4vw, 3.5rem);
+}
+
+.collection-mini {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--kmb-rule-dark);
+}
+
+.collection-mini__img {
+  width: 140px;
+  height: 175px;
+  object-fit: cover;
+}
+
+.collection-mini__title {
+  font-family: var(--font-cond);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  margin: 0.3rem 0 0.5rem;
+}
+
+.collection-mini__desc {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--kmb-muted-on-light);
+  margin: 0;
+}
+
+/* --- 5. KAPITEL: PROGRAMM & CHRONIK --- */
+.program-preview {
+  padding-block: clamp(4.5rem, 8vw, 7.25rem);
+}
+
+.program-preview__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.program-notice {
+  border-left: 3px solid var(--kmb-red);
+  padding: 1rem 1.5rem;
+  background-color: rgba(240, 237, 228, 0.04);
+  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
+  color: var(--kmb-ivory);
+}
+
+.program-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--kmb-rule-light-strong);
+}
+
+.program-row {
+  display: grid;
+  grid-template-columns: 185px 1fr auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 1.55rem;
+  border-bottom: 1px solid var(--kmb-rule-light);
+}
+
+.program-row__date {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  line-height: 1;
+  color: var(--kmb-ivory);
+}
+
+.program-row__title {
+  font-family: var(--font-cond);
+  font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 0.35rem;
+}
+
+.program-row__venue {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--kmb-paper-gray);
+}
+
+.program-row__tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kmb-ivory);
+  border: 1px solid var(--kmb-red);
+  padding: 0.25rem 0.65rem;
+  white-space: nowrap;
+}
+
+/* --- 6. KAPITEL: BESUCH & SPENDE (TICKET-SPREAD) --- */
+.visit-support {
+  padding-block: clamp(4.5rem, 8vw, 7rem);
+}
+
+.visit-support__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: start;
+}
+
+.support-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 3px solid var(--kmb-red);
+  padding-top: 1.75rem;
+}
+
+.bank-table {
+  margin-block: 1.5rem 2rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--kmb-rule-dark);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+/* ==========================================================================
+   Eigenständige Mobile & Tablet Komposition
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  .museum-spread__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .museum-spread__film-edge {
+    display: none;
+  }
+
+  .collection-asymmetric {
+    grid-template-columns: 1fr;
+  }
+
+  .collection-side-stack {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    justify-content: flex-end;
+  }
+
+  .hero__projector-img {
+    top: 0;
+    right: -12%;
+    width: 96vw;
+    height: 62%;
+    opacity: 0.62;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.9) 25%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.9) 25%,
+      transparent 100%
+    );
+  }
+
+  .hero__light-beam {
+    display: none;
+  }
+
+  .hero__content {
+    max-width: 100%;
+    padding-top: 9rem;
+    padding-bottom: 5rem;
+  }
+
+  .museum-spread__grid,
+  .pillars-header,
+  .pillars-grid,
+  .visit-support__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .program-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .program-row__tag {
+    justify-self: start;
+  }
+
+  .collection-mini {
+    grid-template-columns: 105px 1fr;
+  }
+
+  .collection-mini__img {
+    width: 105px;
+    height: 135px;
+  }
+}

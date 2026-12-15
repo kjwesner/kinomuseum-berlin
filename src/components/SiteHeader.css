@@ -1,0 +1,202 @@
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: var(--kmb-black);
+  border-bottom: 1px solid rgba(240, 237, 228, 0.1);
+}
+
+.site-header__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* Originales Vereinslogo — sauber in Tiefschwarz integriert */
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.site-header__logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 2px 0;
+}
+
+.site-header__logo {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+  /* Verwandelt den weißen Hintergrund des Original-JPEGs nahtlos in Schwarz,
+     hält den Schriftzug "kino museum berlin" elfenbeinweiß und bewahrt das Prisma */
+  filter: invert(1) hue-rotate(180deg) contrast(1.12);
+  mix-blend-mode: lighten;
+}
+
+/* Desktop Navigation */
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.1rem, 2.2vw, 2.35rem);
+}
+
+.site-nav__link {
+  position: relative;
+  font-family: var(--font-cond);
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kmb-ivory);
+  padding-block: 0.35rem;
+  transition: color 0.18s ease;
+}
+
+.site-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--kmb-red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s var(--ease-editorial);
+}
+
+.site-nav__link:hover,
+.site-nav__link:focus-visible,
+.site-nav__link--active {
+  color: var(--kmb-white);
+}
+
+.site-nav__link:hover::after,
+.site-nav__link--active::after {
+  transform: scaleX(1);
+}
+
+/* Navigationspunkt "BESUCH" mit rechteckiger roter Umrandung (Referenzbild) */
+.site-nav__visit {
+  font-family: var(--font-cond);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kmb-ivory);
+  padding: 0.45rem 1.25rem;
+  border: 1.5px solid var(--kmb-red);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.site-nav__visit:hover,
+.site-nav__visit:focus-visible,
+.site-nav__visit--active {
+  background-color: var(--kmb-red);
+  color: var(--kmb-white);
+}
+
+/* Mobile Toggle Button */
+.site-header__toggle {
+  display: none;
+  align-items: center;
+  gap: 0.55rem;
+  background: transparent;
+  border: 1.5px solid rgba(240, 237, 228, 0.35);
+  color: var(--kmb-ivory);
+  padding: 0.45rem 0.85rem;
+  font-family: var(--font-cond);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Mobile Drawer — eigenständige Kinovorhang-Komposition */
+.mobile-menu {
+  position: fixed;
+  inset: var(--header-height) 0 0 0;
+  z-index: 99;
+  background-color: var(--kmb-black);
+  color: var(--kmb-ivory);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem var(--gutter) 2.5rem;
+  border-top: 2px solid var(--kmb-red);
+  overflow-y: auto;
+}
+
+.mobile-menu__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--kmb-rule-light);
+}
+
+.mobile-menu__item {
+  border-bottom: 1px solid var(--kmb-rule-light);
+}
+
+.mobile-menu__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.68rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 6.2vw, 2.35rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--kmb-ivory);
+}
+
+.mobile-menu__link--active {
+  color: var(--kmb-red);
+}
+
+.mobile-menu__index {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--kmb-paper-gray);
+}
+
+.mobile-menu__meta {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--kmb-rule-light);
+  display: grid;
+  gap: 0.4rem;
+  font-family: var(--font-cond);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--kmb-paper-gray);
+}
+
+.mobile-menu__meta strong {
+  color: var(--kmb-ivory);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 1024px) {
+  .site-nav {
+    display: none;
+  }
+
+  .site-header__toggle {
+    display: inline-flex;
+  }
+}

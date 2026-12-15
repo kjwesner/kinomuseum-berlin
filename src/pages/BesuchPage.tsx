@@ -1,0 +1,226 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { VEREIN_INFO } from '../data/museumData';
+import './SubPages.css';
+
+export function BesuchPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Besuch & Kontakt | Kinomuseum Berlin e. V.';
+  }, []);
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const mailSubject = encodeURIComponent(
+      subject.trim() || `Anfrage über Website Kinomuseum Berlin von ${name.trim()}`,
+    );
+    const mailBody = encodeURIComponent(
+      `Name: ${name.trim()}\nE-Mail: ${email.trim()}\n\n${message.trim()}`,
+    );
+    window.location.href = `mailto:${VEREIN_INFO.contact.email}?subject=${mailSubject}&body=${mailBody}`;
+    setSubmitted(true);
+  };
+
+  return (
+    <>
+      <section className="surface-dark film-grain page-masthead">
+        <div className="container">
+          <div className="page-masthead__eyebrow">
+            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
+            <span className="archive-code">ALEXA SHOPPING CENTER · BERLIN-MITTE</span>
+          </div>
+          <h1 className="page-masthead__title">BESUCH &amp; KONTAKT</h1>
+          <p className="page-masthead__lead">
+            Alle wichtigen Informationen zu Standort, Öffnungszeiten, Eintritt, Anfahrt und
+            direktem Kontakt zum Kinomuseum Berlin e. V.
+          </p>
+        </div>
+      </section>
+
+      <section className="surface-ivory editorial-section">
+        <div className="container two-col-editorial">
+          <div>
+            <div className="ticket-box" style={{ marginBottom: '2.5rem' }}>
+              <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
+                AUSSTELLUNGSSTANDORT
+              </span>
+              <h2
+                className="display-title"
+                style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1.25rem' }}
+              >
+                {VEREIN_INFO.exhibitionLocation.venue}
+              </h2>
+
+              <dl style={{ margin: 0, display: 'grid', gap: '1.15rem' }}>
+                <div>
+                  <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
+                    Adresse
+                  </dt>
+                  <dd style={{ margin: '0.2rem 0 0' }}>
+                    {VEREIN_INFO.exhibitionLocation.venue}, {VEREIN_INFO.exhibitionLocation.floor}
+                    <br />
+                    {VEREIN_INFO.exhibitionLocation.street}, {VEREIN_INFO.exhibitionLocation.zipCity}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
+                    Öffnungszeiten
+                  </dt>
+                  <dd style={{ margin: '0.2rem 0 0' }}>
+                    <strong>{VEREIN_INFO.exhibitionLocation.hoursNote}</strong>
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--kmb-muted-on-light)' }}>
+                      {VEREIN_INFO.exhibitionLocation.hoursDetail}
+                    </p>
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
+                    Eintritt
+                  </dt>
+                  <dd style={{ margin: '0.2rem 0 0' }}>
+                    <strong>{VEREIN_INFO.exhibitionLocation.admission}</strong>
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--kmb-muted-on-light)' }}>
+                      {VEREIN_INFO.exhibitionLocation.admissionDetail}
+                    </p>
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
+                    Anfahrt (ÖPNV)
+                  </dt>
+                  <dd style={{ margin: '0.2rem 0 0', fontSize: '0.94rem' }}>
+                    S+U Alexanderplatz (S3, S5, S7, S9, U2, U5, U8, Tram M2, M4, M5, M6, Regionalbahn).
+                    Fußweg über die Alexanderstraße / Grunerstraße direkt ins ALEXA Shopping Center
+                    (2. Obergeschoss).
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
+                    Barrierefreiheit
+                  </dt>
+                  <dd style={{ margin: '0.2rem 0 0', fontSize: '0.92rem', color: 'var(--kmb-muted-on-light)' }}>
+                    Das 2. Obergeschoss des ALEXA Shopping Centers ist per Aufzug erreichbar.
+                    Spezifische Angaben zur Barrierefreiheit innerhalb des Ausstellungsraums sind
+                    derzeit noch nicht separat dokumentiert – bitte kontaktieren Sie uns bei Bedarf
+                    vorab telefonisch oder per E-Mail.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="notice-box">
+              <strong className="cond-label" style={{ display: 'block', marginBottom: '0.5rem' }}>
+                Direktkontakt &amp; Postanschrift
+              </strong>
+              <p style={{ margin: '0 0 0.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <Mail size={16} aria-hidden="true" />
+                <a href={`mailto:${VEREIN_INFO.contact.email}`} style={{ textDecoration: 'underline' }}>
+                  {VEREIN_INFO.contact.email}
+                </a>
+              </p>
+              <p style={{ margin: '0 0 0.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <Phone size={16} aria-hidden="true" />
+                <a href={VEREIN_INFO.contact.phoneHref} style={{ textDecoration: 'underline' }}>
+                  {VEREIN_INFO.contact.phone}
+                </a>
+              </p>
+              <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
+                <MapPin size={16} style={{ marginTop: '0.25rem', flexShrink: 0 }} aria-hidden="true" />
+                <span>
+                  Postadresse: {VEREIN_INFO.postalAddress.line1}, {VEREIN_INFO.postalAddress.street},{' '}
+                  {VEREIN_INFO.postalAddress.zipCity}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
+              NACHRICHT SENDEN
+            </span>
+            <h2
+              className="display-title"
+              style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1rem' }}
+            >
+              KONTAKTFORMULAR
+            </h2>
+            <p style={{ color: 'var(--kmb-muted-on-light)', marginBottom: '1.75rem' }}>
+              Für Fragen zu Öffnungszeiten, zur Anmeldung für das Samstagstreffen (19:45 Uhr), zu
+              Archivanfragen oder zur Mitgliedschaft. Dieses Formular speichert keine Daten auf
+              Drittservern, sondern öffnet direkt Ihr lokales E-Mail-Programm.
+            </p>
+
+            <form className="kmb-form" onSubmit={handleSubmit}>
+              <div className="kmb-field">
+                <label htmlFor="contact-name">Name *</label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                />
+              </div>
+
+              <div className="kmb-field">
+                <label htmlFor="contact-email">E-Mail-Adresse *</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                />
+              </div>
+
+              <div className="kmb-field">
+                <label htmlFor="contact-subject">Betreff</label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+              </div>
+
+              <div className="kmb-field">
+                <label htmlFor="contact-message">Nachricht *</label>
+                <textarea
+                  id="contact-message"
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <button type="submit" className="kmb-btn kmb-btn--dark">
+                  E-Mail vorbereiten
+                </button>
+              </div>
+
+              {submitted && (
+                <p className="notice-box" role="status">
+                  Ihr E-Mail-Programm wurde mit Ihrer Nachricht an {VEREIN_INFO.contact.email}{' '}
+                  geöffnet. Alternativ können Sie uns direkt unter {VEREIN_INFO.contact.email}{' '}
+                  schreiben.
+                </p>
+              )}
+            </form>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

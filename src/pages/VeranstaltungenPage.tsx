@@ -1,0 +1,142 @@
+import { useEffect, useState } from 'react';
+import { CHRONICLE_EVENTS, VEREIN_INFO, type ChronicleEvent } from '../data/museumData';
+import './SubPages.css';
+
+const EVENT_CATEGORIES: Array<'Alle' | ChronicleEvent['category']> = [
+  'Alle',
+  '70mm-Festival',
+  'Vorführung',
+  'Ausstellung',
+  'Workshop',
+  'Kooperation',
+];
+
+export function VeranstaltungenPage() {
+  const [selectedCategory, setSelectedCategory] = useState<'Alle' | ChronicleEvent['category']>(
+    'Alle',
+  );
+
+  useEffect(() => {
+    document.title = 'Veranstaltungen & Chronik | Kinomuseum Berlin e. V.';
+  }, []);
+
+  const filteredEvents =
+    selectedCategory === 'Alle'
+      ? CHRONICLE_EVENTS
+      : CHRONICLE_EVENTS.filter((e) => e.category === selectedCategory);
+
+  return (
+    <>
+      <section className="surface-dark film-grain page-masthead">
+        <div className="container">
+          <div className="page-masthead__eyebrow">
+            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
+            <span className="archive-code">KINOPROGRAMM &amp; CHRONIK</span>
+          </div>
+          <h1 className="page-masthead__title">VERANSTALTUNGEN</h1>
+          <p className="page-masthead__lead">
+            Aktuelle Treffen sowie die dokumentierte Veranstaltungschronik des Kinomuseum Berlin e.
+            V. von 2010 bis 2025 – von 70mm-Festivals bis zu Workshops und Ausstellungen.
+          </p>
+        </div>
+      </section>
+
+      {/* Aktuelle Termine / Zurückhaltender Leerzustand + wöchentliches Treffen */}
+      <section className="surface-ivory editorial-section" style={{ paddingBottom: '2.5rem' }}>
+        <div className="container">
+          <div className="ticket-box" style={{ marginBottom: '3.5rem' }}>
+            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
+              AKTUELLES PROGRAMM
+            </span>
+            <h2
+              className="display-title"
+              style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1rem' }}
+            >
+              REGELMÄSSIGES SAMSTAGSTREFFEN
+            </h2>
+            <p style={{ margin: '0 0 1rem', maxWidth: '68ch' }}>
+              {VEREIN_INFO.exhibitionLocation.saturdayMeeting}
+            </p>
+            <div className="ticket-box__stub">
+              <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--kmb-muted-on-light)' }}>
+                <strong>Hinweis zu Einzelterminen:</strong> Derzeit sind keine neuen datierten
+                Sonderveranstaltungen mit festem Ticketverkauf veröffentlicht. Für aktuelle
+                Ankündigungen und Voranmeldungen wenden Sie sich bitte per E-Mail an{' '}
+                <a
+                  href={`mailto:${VEREIN_INFO.contact.email}`}
+                  style={{ textDecoration: 'underline', color: 'var(--kmb-black)' }}
+                >
+                  {VEREIN_INFO.contact.email}
+                </a>{' '}
+                oder folgen Sie der Vereinsseite auf{' '}
+                <a
+                  href={VEREIN_INFO.contact.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ textDecoration: 'underline', color: 'var(--kmb-black)' }}
+                >
+                  Facebook
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* Veranstaltungschronik */}
+          <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
+            ARCHIV · 2010 BIS 2025
+          </span>
+          <h2
+            className="display-title"
+            style={{ fontSize: 'var(--text-2xl)', margin: '0.35rem 0 1.75rem' }}
+          >
+            VERANSTALTUNGSCHRONIK
+          </h2>
+
+          <div className="filter-bar" role="group" aria-label="Chronik nach Kategorie filtern">
+            {EVENT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`filter-btn ${selectedCategory === cat ? 'filter-btn--active' : ''}`}
+                aria-pressed={selectedCategory === cat}
+                onClick={() => setSelectedCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ borderTop: '2px solid var(--kmb-black)' }}>
+            {filteredEvents.map((ev) => (
+              <article key={ev.id} className="chronicle-item">
+                <div className="chronicle-item__grid">
+                  <div>
+                    <div className="chronicle-item__date">{ev.dateLabel}</div>
+                    {ev.timeLabel && (
+                      <div className="archive-code" style={{ color: 'var(--kmb-muted-on-light)', marginTop: '0.25rem' }}>
+                        {ev.timeLabel}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="chronicle-item__title">{ev.title}</h3>
+                    <div className="archive-code" style={{ color: 'var(--kmb-red)' }}>
+                      {ev.location} · {ev.city}
+                    </div>
+                    {ev.description && <p className="chronicle-item__desc">{ev.description}</p>}
+                  </div>
+
+                  <span className="exhibition-status" style={{ marginBottom: 0 }}>
+                    {ev.category}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
