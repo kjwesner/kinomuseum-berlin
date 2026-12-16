@@ -235,6 +235,24 @@ a {
   opacity: 1;
 }
 
+/* Direktes Inline-Text-Editing in der Studio-Vorschau */
+.inline-editable {
+  cursor: text;
+  outline: 1.5px dashed transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.14s ease, background-color 0.14s ease;
+}
+
+.inline-editable:hover {
+  outline-color: rgba(163, 35, 40, 0.72);
+  background-color: rgba(163, 35, 40, 0.08);
+}
+
+.inline-editable:focus {
+  outline: 2px solid #a32328;
+  background-color: rgba(163, 35, 40, 0.14);
+}
+
 /* Reduzierte Bewegung berücksichtigen */
 @media (prefers-reduced-motion: reduce) {
   html {

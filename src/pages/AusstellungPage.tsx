@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { FilmstripDivider } from '../components/FilmstripDivider';
+import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
 export function AusstellungPage() {
@@ -54,9 +55,9 @@ export function AusstellungPage() {
               className="display-title"
               style={{ fontSize: 'var(--text-2xl)', marginBottom: '1rem' }}
             >
-              {permanent.title}
+              <EditableText path="exhibitions.0.title" value={permanent.title} />
             </h2>
-            <p>{permanent.description}</p>
+            <EditableText as="p" multiline path="exhibitions.0.description" value={permanent.description} />
 
             <ul className="numbered-list" style={{ marginBlock: '1.5rem 2rem' }}>
               {permanent.highlights.map((h, i) => (

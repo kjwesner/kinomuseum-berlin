@@ -120,6 +120,7 @@ export function AdminDashboardPage() {
   const {
     content,
     updateContent,
+    patchByPath,
     replaceContent,
     resetToDefaults,
     undo,
@@ -172,11 +173,16 @@ export function AdminDashboardPage() {
         pushContentToIframe();
       } else if (event.data?.type === 'KMB_STUDIO_SELECT' && event.data.blockId) {
         selectStudioBlock(event.data.blockId);
+      } else if (
+        event.data?.type === 'KMB_STUDIO_INLINE_PATCH' &&
+        typeof event.data.path === 'string'
+      ) {
+        patchByPath(event.data.path, event.data.value);
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [token, content, selectStudioBlock]);
+  }, [token, content, selectStudioBlock, patchByPath]);
 
   // Markiere ausgewählten Abschnitt auch im Iframe
   useEffect(() => {
@@ -1786,7 +1792,8 @@ export function AdminDashboardPage() {
                   ? 'Desktop (100 %)'
                   : viewport === 'tablet'
                     ? 'Tablet (768 × 1024 px)'
-                    : 'Smartphone (390 × 844 px)'}
+                    : 'Smartphone (390 × 844 px)'}{' '}
+                · Direkt auf Texte klicken zum Bearbeiten
               </span>
               <span>{PREVIEW_PATHS[previewPage]}</span>
             </div>

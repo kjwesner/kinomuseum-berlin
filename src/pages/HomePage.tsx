@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RedStroke } from '../components/RedStroke';
 import { FilmstripDivider } from '../components/FilmstripDivider';
+import { EditableText } from '../components/EditableText';
 import { useSiteContent, type HomeSectionId } from '../context/SiteContentContext';
 import './HomePage.css';
 
@@ -128,8 +129,16 @@ export function HomePage() {
             <div className="container">
               <div className="hero__content">
                 <h1 id="hero-heading" className="hero__headline">
-                  <span className="hero__headline-line">{home.hero.line1}</span>
-                  <span className="hero__headline-line">{home.hero.line2}</span>
+                  <EditableText
+                    path="home.hero.line1"
+                    value={home.hero.line1}
+                    className="hero__headline-line"
+                  />
+                  <EditableText
+                    path="home.hero.line2"
+                    value={home.hero.line2}
+                    className="hero__headline-line"
+                  />
                 </h1>
 
                 <div className="hero__stroke-wrap">
@@ -137,9 +146,9 @@ export function HomePage() {
                 </div>
 
                 <p className="hero__subtitle">
-                  {home.hero.subtitleLine1}
+                  <EditableText path="home.hero.subtitleLine1" value={home.hero.subtitleLine1} />
                   <br />
-                  {home.hero.subtitleLine2}
+                  <EditableText path="home.hero.subtitleLine2" value={home.hero.subtitleLine2} />
                 </p>
               </div>
             </div>
@@ -180,14 +189,20 @@ export function HomePage() {
 
                   <div className="museum-spread__text-col">
                     <h2 id="museum-heading" className="museum-spread__heading">
-                      {home.museumSpread.heading}
+                      <EditableText path="home.museumSpread.heading" value={home.museumSpread.heading} />
                     </h2>
                     <div className="museum-spread__stroke">
                       <RedStroke variant="short" />
                     </div>
-                    <p className="museum-spread__body">{home.museumSpread.body}</p>
+                    <EditableText
+                      as="p"
+                      multiline
+                      path="home.museumSpread.body"
+                      value={home.museumSpread.body}
+                      className="museum-spread__body"
+                    />
                     <Link to="/museum" className="kmb-btn kmb-btn--dark">
-                      <span>{home.museumSpread.ctaLabel}</span>
+                      <EditableText path="home.museumSpread.ctaLabel" value={home.museumSpread.ctaLabel} />
                       <ArrowRight size={17} aria-hidden="true" />
                     </Link>
                   </div>
@@ -221,27 +236,40 @@ export function HomePage() {
               <div className="pillars-header">
                 <div>
                   <p className="cond-label" style={{ color: 'var(--kmb-red)', margin: '0 0 0.65rem' }}>
-                    {home.pillars.eyebrow}
+                    <EditableText path="home.pillars.eyebrow" value={home.pillars.eyebrow} />
                   </p>
                   <h2
                     id="pillars-heading"
                     className="display-title"
                     style={{ fontSize: 'var(--text-3xl)' }}
                   >
-                    {home.pillars.heading}
+                    <EditableText path="home.pillars.heading" value={home.pillars.heading} />
                   </h2>
                 </div>
-                <p className="serif-lead" style={{ color: 'var(--kmb-paper-gray)', margin: 0 }}>
-                  {home.pillars.lead}
-                </p>
+                <EditableText
+                  as="p"
+                  multiline
+                  path="home.pillars.lead"
+                  value={home.pillars.lead}
+                  className="serif-lead"
+                  style={{ color: 'var(--kmb-paper-gray)', margin: 0 }}
+                />
               </div>
 
               <div className="pillars-grid">
                 {home.pillars.items.map((item, idx) => (
                   <article key={idx} className="pillar-item">
                     <span className="pillar-item__num">{item.num}</span>
-                    <h3 className="pillar-item__title">{item.title}</h3>
-                    <p className="pillar-item__text">{item.text}</p>
+                    <h3 className="pillar-item__title">
+                      <EditableText path={`home.pillars.items.${idx}.title`} value={item.title} />
+                    </h3>
+                    <EditableText
+                      as="p"
+                      multiline
+                      path={`home.pillars.items.${idx}.text`}
+                      value={item.text}
+                      className="pillar-item__text"
+                    />
                   </article>
                 ))}
               </div>
@@ -275,18 +303,27 @@ export function HomePage() {
                 <div className="collection-preview__top">
                   <div>
                     <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                      {home.collectionSection.eyebrow}
+                      <EditableText
+                        path="home.collectionSection.eyebrow"
+                        value={home.collectionSection.eyebrow}
+                      />
                     </span>
                     <h2
                       id="collection-heading"
                       className="display-title"
                       style={{ fontSize: 'var(--text-3xl)', marginTop: '0.35rem' }}
                     >
-                      {home.collectionSection.heading}
+                      <EditableText
+                        path="home.collectionSection.heading"
+                        value={home.collectionSection.heading}
+                      />
                     </h2>
                   </div>
                   <Link to="/sammlung" className="kmb-btn kmb-btn--dark">
-                    <span>{home.collectionSection.ctaLabel}</span>
+                    <EditableText
+                      path="home.collectionSection.ctaLabel"
+                      value={home.collectionSection.ctaLabel}
+                    />
                     <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 </div>
@@ -359,18 +396,18 @@ export function HomePage() {
               <div className="program-preview__header">
                 <div>
                   <span className="archive-code" style={{ color: 'var(--kmb-paper-gray)' }}>
-                    {home.programSection.eyebrow}
+                    <EditableText path="home.programSection.eyebrow" value={home.programSection.eyebrow} />
                   </span>
                   <h2
                     id="program-heading"
                     className="display-title"
                     style={{ fontSize: 'var(--text-3xl)', marginTop: '0.35rem' }}
                   >
-                    {home.programSection.heading}
+                    <EditableText path="home.programSection.heading" value={home.programSection.heading} />
                   </h2>
                 </div>
                 <Link to="/veranstaltungen" className="kmb-btn kmb-btn--light">
-                  <span>{home.programSection.ctaLabel}</span>
+                  <EditableText path="home.programSection.ctaLabel" value={home.programSection.ctaLabel} />
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
               </div>
@@ -380,9 +417,15 @@ export function HomePage() {
                   className="cond-label"
                   style={{ color: 'var(--kmb-red)', marginRight: '0.75rem' }}
                 >
-                  {home.programSection.noticeLabel}
+                  <EditableText
+                    path="home.programSection.noticeLabel"
+                    value={home.programSection.noticeLabel}
+                  />
                 </strong>
-                {vereinInfo.exhibitionLocation.saturdayMeeting}
+                <EditableText
+                  path="vereinInfo.exhibitionLocation.saturdayMeeting"
+                  value={vereinInfo.exhibitionLocation.saturdayMeeting}
+                />
               </div>
 
               <ul className="program-list">
@@ -418,24 +461,48 @@ export function HomePage() {
                     className="display-title"
                     style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1.25rem' }}
                   >
-                    {home.visitSection.heading}
+                    <EditableText path="home.visitSection.heading" value={home.visitSection.heading} />
                   </h2>
                   <p style={{ margin: '0 0 0.75rem' }}>
                     <strong>
-                      {vereinInfo.exhibitionLocation.venue}, {vereinInfo.exhibitionLocation.floor}
+                      <EditableText
+                        path="vereinInfo.exhibitionLocation.venue"
+                        value={vereinInfo.exhibitionLocation.venue}
+                      />
+                      ,{' '}
+                      <EditableText
+                        path="vereinInfo.exhibitionLocation.floor"
+                        value={vereinInfo.exhibitionLocation.floor}
+                      />
                     </strong>
                     <br />
-                    {vereinInfo.exhibitionLocation.street}, {vereinInfo.exhibitionLocation.zipCity}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.street"
+                      value={vereinInfo.exhibitionLocation.street}
+                    />
+                    ,{' '}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.zipCity"
+                      value={vereinInfo.exhibitionLocation.zipCity}
+                    />
                   </p>
                   <p style={{ margin: 0, color: 'var(--kmb-muted-on-light)', fontSize: '0.94rem' }}>
-                    {vereinInfo.exhibitionLocation.hoursNote}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.hoursNote"
+                      value={vereinInfo.exhibitionLocation.hoursNote}
+                    />
                     <br />
-                    <strong>{vereinInfo.exhibitionLocation.admission}</strong>
+                    <strong>
+                      <EditableText
+                        path="vereinInfo.exhibitionLocation.admission"
+                        value={vereinInfo.exhibitionLocation.admission}
+                      />
+                    </strong>
                   </p>
 
                   <div className="ticket-box__stub">
                     <Link to="/besuch" className="kmb-btn kmb-btn--red-solid">
-                      <span>{home.visitSection.ctaLabel}</span>
+                      <EditableText path="home.visitSection.ctaLabel" value={home.visitSection.ctaLabel} />
                       <ArrowRight size={17} aria-hidden="true" />
                     </Link>
                   </div>
@@ -444,17 +511,27 @@ export function HomePage() {
                 <div className="support-panel">
                   <div>
                     <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                      {home.visitSection.supportEyebrow}
+                      <EditableText
+                        path="home.visitSection.supportEyebrow"
+                        value={home.visitSection.supportEyebrow}
+                      />
                     </span>
                     <h2
                       className="display-title"
                       style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1rem' }}
                     >
-                      {home.visitSection.supportHeading}
+                      <EditableText
+                        path="home.visitSection.supportHeading"
+                        value={home.visitSection.supportHeading}
+                      />
                     </h2>
-                    <p style={{ margin: 0, fontSize: '0.96rem', color: 'var(--kmb-muted-on-light)' }}>
-                      {home.visitSection.supportBody}
-                    </p>
+                    <EditableText
+                      as="p"
+                      multiline
+                      path="home.visitSection.supportBody"
+                      value={home.visitSection.supportBody}
+                      style={{ margin: 0, fontSize: '0.96rem', color: 'var(--kmb-muted-on-light)' }}
+                    />
 
                     <div className="bank-table">
                       <div>Empfänger: {vereinInfo.bank.holder}</div>

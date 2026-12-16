@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { type CollectionItem } from '../data/museumData';
 import { useSiteContent } from '../context/SiteContentContext';
+import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
 const CATEGORIES: Array<'Alle' | CollectionItem['category']> = [
@@ -86,11 +87,20 @@ export function SammlungPage() {
                     {item.category} · {item.era}
                   </span>
                   <h2 className="archive-entry__title">
-                    <Link to={`/sammlung/${item.id}`}>{item.title}</Link>
+                    <Link to={`/sammlung/${item.id}`}>
+                      <EditableText
+                        path={`collection.${COLLECTION_ITEMS.indexOf(item)}.title`}
+                        value={item.title}
+                      />
+                    </Link>
                   </h2>
-                  <p style={{ margin: '0 0 1.5rem', color: 'var(--kmb-muted-on-light)' }}>
-                    {item.shortDescription}
-                  </p>
+                  <EditableText
+                    as="p"
+                    multiline
+                    path={`collection.${COLLECTION_ITEMS.indexOf(item)}.shortDescription`}
+                    value={item.shortDescription}
+                    style={{ margin: '0 0 1.5rem', color: 'var(--kmb-muted-on-light)' }}
+                  />
                   <Link to={`/sammlung/${item.id}`} className="kmb-btn kmb-btn--dark">
                     <span>Archivblatt öffnen</span>
                     <ArrowRight size={16} aria-hidden="true" />

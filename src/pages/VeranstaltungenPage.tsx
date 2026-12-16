@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { type ChronicleEvent } from '../data/museumData';
 import { useSiteContent } from '../context/SiteContentContext';
+import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
 const EVENT_CATEGORIES: Array<'Alle' | ChronicleEvent['category']> = [
@@ -125,11 +126,24 @@ export function VeranstaltungenPage() {
                   </div>
 
                   <div>
-                    <h3 className="chronicle-item__title">{ev.title}</h3>
+                    <h3 className="chronicle-item__title">
+                      <EditableText
+                        path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.title`}
+                        value={ev.title}
+                      />
+                    </h3>
                     <div className="archive-code" style={{ color: 'var(--kmb-red)' }}>
                       {ev.location} · {ev.city}
                     </div>
-                    {ev.description && <p className="chronicle-item__desc">{ev.description}</p>}
+                    {ev.description && (
+                      <EditableText
+                        as="p"
+                        multiline
+                        path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.description`}
+                        value={ev.description}
+                        className="chronicle-item__desc"
+                      />
+                    )}
                   </div>
 
                   <span className="exhibition-status" style={{ marginBottom: 0 }}>

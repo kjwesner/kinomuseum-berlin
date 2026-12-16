@@ -293,9 +293,33 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
   };
 }
 
+function setImmutablePath<T>(obj: T, path: string, value: unknown): T {
+  const keys = path.split('.');
+  const clone = structuredClone(obj) as Record<string, unknown>;
+  let cursor: unknown = clone;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i];
+    if (Array.isArray(cursor)) {
+      cursor = cursor[Number(k)];
+    } else if (cursor && typeof cursor === 'object') {
+      cursor = (cursor as Record<string, unknown>)[k];
+    } else {
+      return obj;
+    }
+  }
+  const last = keys[keys.length - 1];
+  if (Array.isArray(cursor)) {
+    cursor[Number(last)] = value;
+  } else if (cursor && typeof cursor === 'object') {
+    (cursor as Record<string, unknown>)[last] = value;
+  }
+  return clone as T;
+}
+
 interface SiteContentContextValue {
   content: SiteContent;
   updateContent: (updater: (prev: SiteContent) => SiteContent) => void;
+  patchByPath: (path: string, value: unknown) => void;
   replaceContent: (next: SiteContent) => void;
   resetToDefaults: () => void;
   undo: () => void;
@@ -528,6 +552,21 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     [content],
   );
 
+  const patchByPath = useCallback(
+    (path: string, value: unknown) => {
+      if (isIframePreview) {
+        setContent((prev) => setImmutablePath(prev, path, value));
+        window.parent?.postMessage(
+          { type: 'KMB_STUDIO_INLINE_PATCH', path, value },
+          window.location.origin,
+        );
+      } else {
+        updateContent((prev) => setImmutablePath(prev, path, value));
+      }
+    },
+    [isIframePreview, updateContent],
+  );
+
   const selectStudioBlock = useCallback(
     (blockId: string | null) => {
       setStudioSelectedBlock(blockId);
@@ -545,6 +584,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     () => ({
       content,
       updateContent,
+      patchByPath,
       replaceContent,
       resetToDefaults,
       undo,
@@ -563,6 +603,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     [
       content,
       updateContent,
+      patchByPath,
       replaceContent,
       resetToDefaults,
       undo,

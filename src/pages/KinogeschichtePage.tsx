@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FilmstripDivider } from '../components/FilmstripDivider';
+import { EditableText } from '../components/EditableText';
 import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
@@ -66,7 +67,9 @@ export function KinogeschichtePage() {
               }`}
             >
               <div className="history-chapter__text">
-                <span className="history-chapter__year">{chapter.year}</span>
+                <span className="history-chapter__year">
+                  <EditableText path={`historyChapters.${idx}.year`} value={chapter.year} />
+                </span>
                 <span
                   className="archive-code"
                   style={{
@@ -74,27 +77,34 @@ export function KinogeschichtePage() {
                       chapter.theme === 'dark' ? 'var(--kmb-paper-gray)' : 'var(--kmb-muted-on-light)',
                   }}
                 >
-                  {chapter.eraLabel}
+                  <EditableText path={`historyChapters.${idx}.eraLabel`} value={chapter.eraLabel} />
                 </span>
                 <h2
                   id={`chapter-${chapter.year}`}
                   className="display-title"
                   style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1.25rem' }}
                 >
-                  {chapter.title}
+                  <EditableText path={`historyChapters.${idx}.title`} value={chapter.title} />
                 </h2>
-                <p className="serif-lead" style={{ marginBottom: '1rem' }}>
-                  {chapter.summary}
-                </p>
-                <p
+                <EditableText
+                  as="p"
+                  multiline
+                  path={`historyChapters.${idx}.summary`}
+                  value={chapter.summary}
+                  className="serif-lead"
+                  style={{ marginBottom: '1rem' }}
+                />
+                <EditableText
+                  as="p"
+                  multiline
+                  path={`historyChapters.${idx}.details`}
+                  value={chapter.details}
                   style={{
                     margin: 0,
                     color:
                       chapter.theme === 'dark' ? 'var(--kmb-paper-gray)' : 'var(--kmb-muted-on-light)',
                   }}
-                >
-                  {chapter.details}
-                </p>
+                />
               </div>
 
               <figure className="history-chapter__media" style={{ margin: 0 }}>
