@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { COLLECTION_ITEMS } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 export function SammlungDetailPage() {
+  const { content } = useSiteContent();
+  const COLLECTION_ITEMS = content.collection;
   const { id } = useParams<{ id: string }>();
   const currentIndex = COLLECTION_ITEMS.findIndex((item) => item.id === id);
   const item = currentIndex >= 0 ? COLLECTION_ITEMS[currentIndex] : COLLECTION_ITEMS[0];

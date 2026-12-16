@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
-import { VEREIN_INFO } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 export function ImpressumPage() {
+  const { content } = useSiteContent();
+  const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
     document.title = 'Impressum & Bildnachweise | Kinomuseum Berlin e. V.';
   }, []);
@@ -99,6 +101,8 @@ export function ImpressumPage() {
 }
 
 export function DatenschutzPage() {
+  const { content } = useSiteContent();
+  const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
     document.title = 'Datenschutz | Kinomuseum Berlin e. V.';
   }, []);

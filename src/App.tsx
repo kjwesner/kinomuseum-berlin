@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { SiteContentProvider } from './context/SiteContentContext';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
 import { HomePage } from './pages/HomePage';
@@ -12,6 +13,7 @@ import { KinogeschichtePage } from './pages/KinogeschichtePage';
 import { VereinPage } from './pages/VereinPage';
 import { BesuchPage } from './pages/BesuchPage';
 import { DatenschutzPage, ImpressumPage } from './pages/LegalPages';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -21,10 +23,22 @@ function ScrollToTop() {
   return null;
 }
 
-export function App() {
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdmin = pathname.startsWith('/admin');
+
+  if (isAdmin) {
+    return (
+      <Routes>
+        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace />} />
+      </Routes>
+    );
+  }
+
   return (
-    <BrowserRouter>
-      <ScrollToTop />
+    <>
       <a href="#main-content" className="skip-link">
         Zum Hauptinhalt springen
       </a>
@@ -46,7 +60,18 @@ export function App() {
         </Routes>
       </main>
       <SiteFooter />
-    </BrowserRouter>
+    </>
+  );
+}
+
+export function App() {
+  return (
+    <SiteContentProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <AppShell />
+      </BrowserRouter>
+    </SiteContentProvider>
   );
 }
 

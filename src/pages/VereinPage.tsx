@@ -2,10 +2,13 @@ import { useEffect } from 'react';
 import { Download, ExternalLink } from 'lucide-react';
 import { RedStroke } from '../components/RedStroke';
 import { FilmstripDivider } from '../components/FilmstripDivider';
-import { MEMBERSHIP_BENEFITS, VEREIN_INFO } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 export function VereinPage() {
+  const { content } = useSiteContent();
+  const MEMBERSHIP_BENEFITS = content.membershipBenefits;
+  const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
     document.title = 'Der Verein & Mitgliedschaft | Kinomuseum Berlin e. V.';
   }, []);

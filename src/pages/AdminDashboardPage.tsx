@@ -1,0 +1,1786 @@
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  Calendar,
+  Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Film,
+  Image as ImageIcon,
+  Layers,
+  Layout,
+  LogOut,
+  Monitor,
+  Palette,
+  Plus,
+  Redo2,
+  RotateCcw,
+  Save,
+  Settings,
+  Smartphone,
+  Tablet,
+  Trash2,
+  Undo2,
+  Upload,
+  Users,
+} from 'lucide-react';
+import {
+  CMS_API_BASE,
+  getStoredAdminToken,
+  setStoredAdminToken,
+  useSiteContent,
+  type HomeSectionId,
+  type SiteContent,
+} from '../context/SiteContentContext';
+import { SiteHeader } from '../components/SiteHeader';
+import { SiteFooter } from '../components/SiteFooter';
+import { HomePage } from './HomePage';
+import { MuseumPage } from './MuseumPage';
+import { SammlungPage } from './SammlungPage';
+import { AusstellungPage } from './AusstellungPage';
+import { VeranstaltungenPage } from './VeranstaltungenPage';
+import { KinogeschichtePage } from './KinogeschichtePage';
+import { VereinPage } from './VereinPage';
+import { BesuchPage } from './BesuchPage';
+import { DatenschutzPage, ImpressumPage } from './LegalPages';
+import './AdminDashboardPage.css';
+
+type PreviewPageId =
+  | 'home'
+  | 'museum'
+  | 'sammlung'
+  | 'ausstellung'
+  | 'veranstaltungen'
+  | 'kinogeschichte'
+  | 'verein'
+  | 'besuch'
+  | 'impressum'
+  | 'datenschutz';
+
+type InspectorTab =
+  | 'home'
+  | 'design'
+  | 'sammlung'
+  | 'ausstellungen'
+  | 'chronik'
+  | 'geschichte'
+  | 'verein'
+  | 'medien'
+  | 'system';
+
+const SECTION_NAMES: Record<HomeSectionId, string> = {
+  hero: 'Hero-Bereich',
+  museum: 'Das Museum',
+  pillars: 'Kino zum Anfassen (3 Säulen)',
+  collection: 'Sammlungs-Einblick',
+  program: 'Programm & Chronik',
+  visit: 'Besuch & Spende',
+};
+
+async function compressImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Ungültiges Bildformat.'));
+      img.onload = () => {
+        const maxDim = 1400;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function AdminDashboardPage() {
+  const {
+    content,
+    updateContent,
+    replaceContent,
+    resetToDefaults,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    isDirty,
+    isSyncing,
+    lastPublishedAt,
+    publishToCloud,
+    setStudioEditMode,
+    studioSelectedBlock,
+    selectStudioBlock,
+  } = useSiteContent();
+
+  const [token, setToken] = useState<string | null>(() => getStoredAdminToken());
+  const [passwordInput, setPasswordInput] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  const [previewPage, setPreviewPage] = useState<PreviewPageId>('home');
+  const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [activeTab, setActiveTab] = useState<InspectorTab>('home');
+  const [activeHomeSection, setActiveHomeSection] = useState<HomeSectionId>('hero');
+  const [toast, setToast] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3800);
+  };
+
+  useEffect(() => {
+    document.title = 'Studio-Editor | Kinomuseum Berlin e. V.';
+    if (token) {
+      setStudioEditMode(true);
+    }
+    return () => {
+      setStudioEditMode(false);
+      selectStudioBlock(null);
+    };
+  }, [token, setStudioEditMode, selectStudioBlock]);
+
+  // Clicking a section directly on the live Startseite preview opens its exact editor
+  useEffect(() => {
+    if (!studioSelectedBlock) return;
+    if (
+      studioSelectedBlock === 'hero' ||
+      studioSelectedBlock === 'museum' ||
+      studioSelectedBlock === 'pillars' ||
+      studioSelectedBlock === 'collection' ||
+      studioSelectedBlock === 'program' ||
+      studioSelectedBlock === 'visit'
+    ) {
+      setActiveTab('home');
+      setActiveHomeSection(studioSelectedBlock);
+    }
+  }, [studioSelectedBlock]);
+
+  // Keyboard shortcuts Ctrl+Z / Ctrl+Y
+  useEffect(() => {
+    if (!token) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          undo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          redo();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [token, undo, redo]);
+
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setLoggingIn(true);
+    try {
+      const res = await fetch(`${CMS_API_BASE}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: passwordInput }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        token?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.token) {
+        setLoginError(data.error || 'Anmeldung fehlgeschlagen.');
+        return;
+      }
+      setStoredAdminToken(data.token);
+      setToken(data.token);
+      setPasswordInput('');
+      showToast('Willkommen im Kinomuseum Studio.');
+    } catch {
+      setLoginError('Verbindung zum CMS-Server fehlgeschlagen.');
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setStoredAdminToken(null);
+    setToken(null);
+  };
+
+  const handlePublish = async () => {
+    if (!token) return;
+    const res = await publishToCloud(token);
+    if (res.ok) {
+      showToast('Erfolgreich veröffentlicht! Alle Änderungen sind jetzt live auf kinomuseumberlin.de.');
+    } else {
+      showToast(`Fehler beim Veröffentlichen: ${res.error || 'Unbekannt'}`);
+    }
+  };
+
+  const handlePasswordChange = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token || newPassword.trim().length < 6) {
+      showToast('Das neue Passwort muss mindestens 6 Zeichen haben.');
+      return;
+    }
+    try {
+      const res = await fetch(`${CMS_API_BASE}/api/password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ newPassword: newPassword.trim() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        showToast(data.error || 'Passwort konnte nicht geändert werden.');
+        return;
+      }
+      setNewPassword('');
+      showToast('Admin-Passwort wurde erfolgreich geändert.');
+    } catch {
+      showToast('Netzwerkfehler beim Ändern des Passworts.');
+    }
+  };
+
+  const handleMediaUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    for (const file of Array.from(files)) {
+      try {
+        const dataUrl = await compressImageFile(file);
+        updateContent((prev) => ({
+          ...prev,
+          mediaLibrary: [{ name: file.name, url: dataUrl }, ...prev.mediaLibrary],
+        }));
+        showToast(`Bild „${file.name}“ zur Mediathek hinzugefügt.`);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Upload fehlgeschlagen.');
+      }
+    }
+    e.target.value = '';
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kinomuseum-berlin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup als JSON heruntergeladen.');
+  };
+
+  const handleImportJson = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as SiteContent;
+        replaceContent(parsed);
+        showToast('Backup geladen! Klicke auf „Veröffentlichen“, um es live zu schalten.');
+      } catch {
+        showToast('Ungültige JSON-Datei.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const moveHomeSection = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= content.home.sectionOrder.length) return;
+    updateContent((prev) => {
+      const arr = [...prev.home.sectionOrder];
+      const [moved] = arr.splice(index, 1);
+      arr.splice(target, 0, moved);
+      return { ...prev, home: { ...prev.home, sectionOrder: arr } };
+    });
+  };
+
+  const toggleHomeSectionVisibility = (id: HomeSectionId) => {
+    updateContent((prev) => {
+      const hidden = prev.home.hiddenSections.includes(id)
+        ? prev.home.hiddenSections.filter((s) => s !== id)
+        : [...prev.home.hiddenSections, id];
+      return { ...prev, home: { ...prev.home, hiddenSections: hidden } };
+    });
+  };
+
+  const renderImagePicker = (label: string, value: string, onChange: (val: string) => void) => (
+    <div className="studio-field">
+      <label>{label}</label>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {!content.mediaLibrary.some((m) => m.url === value) && (
+          <option value={value}>Aktuelles Bild ({value.slice(0, 32)})</option>
+        )}
+        {content.mediaLibrary.map((m, i) => (
+          <option key={i} value={m.url}>
+            {m.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  /* =========================================================================
+     LOGIN GATE
+     ========================================================================= */
+  if (!token) {
+    return (
+      <div className="admin-login-screen">
+        <div className="admin-login-card">
+          <img
+            src="/images/logo-original.jpg"
+            alt="Kinomuseum Berlin e. V."
+            className="admin-login-card__logo"
+          />
+          <h1 className="admin-login-card__title">WEBSITE-STUDIO</h1>
+          <p className="admin-login-card__sub">
+            Melde dich an, um Texte, Bilder, Farben, Ausstellungen, Sammlung und Veranstaltungen
+            live zu bearbeiten und direkt auf kinomuseumberlin.de zu veröffentlichen.
+          </p>
+
+          {loginError && <div className="admin-login-error">{loginError}</div>}
+
+          <form onSubmit={handleLogin} className="studio-card" style={{ border: 0, padding: 0, background: 'transparent' }}>
+            <div className="studio-field">
+              <label htmlFor="admin-pass">Admin-Passwort</label>
+              <input
+                id="admin-pass"
+                type="password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                placeholder="Passwort eingeben…"
+                autoFocus
+                required
+              />
+            </div>
+            <button type="submit" className="studio-publish-btn" style={{ justifyContent: 'center', height: '44px' }} disabled={loggingIn}>
+              {loggingIn ? 'Prüfe…' : 'Ins Studio einloggen'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  /* =========================================================================
+     LIVE PREVIEW RENDERER
+     ========================================================================= */
+  const renderPreviewPage = () => {
+    switch (previewPage) {
+      case 'home':
+        return <HomePage />;
+      case 'museum':
+        return <MuseumPage />;
+      case 'sammlung':
+        return <SammlungPage />;
+      case 'ausstellung':
+        return <AusstellungPage />;
+      case 'veranstaltungen':
+        return <VeranstaltungenPage />;
+      case 'kinogeschichte':
+        return <KinogeschichtePage />;
+      case 'verein':
+        return <VereinPage />;
+      case 'besuch':
+        return <BesuchPage />;
+      case 'impressum':
+        return <ImpressumPage />;
+      case 'datenschutz':
+        return <DatenschutzPage />;
+    }
+  };
+
+  /* =========================================================================
+     STUDIO WORKSPACE
+     ========================================================================= */
+  return (
+    <div className="studio-shell">
+      {/* Top Toolbar */}
+      <header className="studio-topbar">
+        <div className="studio-topbar__group">
+          <span className="studio-brand">KMB STUDIO</span>
+          <select
+            className="studio-select"
+            aria-label="Seite für Vorschau wählen"
+            value={previewPage}
+            onChange={(e) => setPreviewPage(e.target.value as PreviewPageId)}
+          >
+            <option value="home">Seite: Startseite (/)</option>
+            <option value="museum">Seite: Das Museum (/museum)</option>
+            <option value="sammlung">Seite: Sammlung (/sammlung)</option>
+            <option value="ausstellung">Seite: Ausstellung (/ausstellung)</option>
+            <option value="veranstaltungen">Seite: Veranstaltungen (/veranstaltungen)</option>
+            <option value="kinogeschichte">Seite: Kinogeschichte (/kinogeschichte)</option>
+            <option value="verein">Seite: Der Verein (/verein)</option>
+            <option value="besuch">Seite: Besuch &amp; Kontakt (/besuch)</option>
+            <option value="impressum">Seite: Impressum (/impressum)</option>
+            <option value="datenschutz">Seite: Datenschutz (/datenschutz)</option>
+          </select>
+        </div>
+
+        <div className="studio-topbar__group">
+          <button
+            type="button"
+            className={`studio-icon-btn ${viewport === 'desktop' ? 'studio-icon-btn--active' : ''}`}
+            onClick={() => setViewport('desktop')}
+            title="Desktop-Ansicht"
+          >
+            <Monitor size={16} />
+          </button>
+          <button
+            type="button"
+            className={`studio-icon-btn ${viewport === 'tablet' ? 'studio-icon-btn--active' : ''}`}
+            onClick={() => setViewport('tablet')}
+            title="Tablet-Ansicht (768px)"
+          >
+            <Tablet size={16} />
+          </button>
+          <button
+            type="button"
+            className={`studio-icon-btn ${viewport === 'mobile' ? 'studio-icon-btn--active' : ''}`}
+            onClick={() => setViewport('mobile')}
+            title="Smartphone-Ansicht (390px)"
+          >
+            <Smartphone size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="studio-icon-btn"
+            onClick={undo}
+            disabled={!canUndo}
+            title="Rückgängig (Strg+Z)"
+          >
+            <Undo2 size={16} />
+          </button>
+          <button
+            type="button"
+            className="studio-icon-btn"
+            onClick={redo}
+            disabled={!canRedo}
+            title="Wiederholen (Strg+Y)"
+          >
+            <Redo2 size={16} />
+          </button>
+        </div>
+
+        <div className="studio-topbar__group">
+          <span
+            className={`studio-status-pill ${
+              isDirty ? 'studio-status-pill--dirty' : lastPublishedAt ? 'studio-status-pill--saved' : ''
+            }`}
+          >
+            {isDirty ? 'Entwurf (nicht live)' : lastPublishedAt ? 'Live gespeichert' : 'Bereit'}
+          </span>
+
+          <a href="/" target="_blank" rel="noopener noreferrer" className="studio-icon-btn" title="Live-Website öffnen">
+            <ExternalLink size={15} />
+            <span>Live</span>
+          </a>
+
+          <button
+            type="button"
+            className="studio-publish-btn"
+            onClick={handlePublish}
+            disabled={isSyncing}
+          >
+            <Save size={15} />
+            <span>{isSyncing ? 'Speichere…' : 'Veröffentlichen'}</span>
+          </button>
+
+          <button type="button" className="studio-icon-btn" onClick={handleLogout} title="Abmelden">
+            <LogOut size={15} />
+          </button>
+        </div>
+      </header>
+
+      {/* Main Split Workspace */}
+      <div className="studio-body">
+        {/* Left Wix-style Tool Rail */}
+        <nav className="studio-rail" aria-label="Editor-Werkzeuge">
+          {(
+            [
+              ['home', 'Startseite', Layout],
+              ['design', 'Design', Palette],
+              ['sammlung', 'Sammlung', Layers],
+              ['ausstellungen', 'Ausst.', Film],
+              ['chronik', 'Events', Calendar],
+              ['geschichte', 'Historie', BookOpen],
+              ['verein', 'Verein', Users],
+              ['medien', 'Medien', ImageIcon],
+              ['system', 'System', Settings],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={`studio-rail__btn ${activeTab === id ? 'studio-rail__btn--active' : ''}`}
+              onClick={() => {
+                setActiveTab(id);
+                if (id === 'home') setPreviewPage('home');
+                if (id === 'sammlung') setPreviewPage('sammlung');
+                if (id === 'ausstellungen') setPreviewPage('ausstellung');
+                if (id === 'chronik') setPreviewPage('veranstaltungen');
+                if (id === 'geschichte') setPreviewPage('kinogeschichte');
+                if (id === 'verein') setPreviewPage('verein');
+              }}
+            >
+              <Icon size={19} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Inspector Sidebar */}
+        <aside className="studio-inspector">
+          <div className="studio-inspector__header">
+            <h2 className="studio-inspector__title">
+              {activeTab === 'home' && 'Startseite & Abschnitte'}
+              {activeTab === 'design' && 'Design & Farbpalette'}
+              {activeTab === 'sammlung' && `Sammlung (${content.collection.length})`}
+              {activeTab === 'ausstellungen' && `Ausstellungen (${content.exhibitions.length})`}
+              {activeTab === 'chronik' && `Veranstaltungen (${content.chronicleEvents.length})`}
+              {activeTab === 'geschichte' && `Kinogeschichte (${content.historyChapters.length})`}
+              {activeTab === 'verein' && 'Verein, Besuch & Kontakt'}
+              {activeTab === 'medien' && `Mediathek (${content.mediaLibrary.length})`}
+              {activeTab === 'system' && 'Sicherheit & Backup'}
+            </h2>
+          </div>
+
+          <div className="studio-inspector__content">
+            {/* TAB 1: STARTSEITE & SECTION ORDER */}
+            {activeTab === 'home' && (
+              <>
+                <div className="studio-card">
+                  <h3 className="studio-card__title">Abschnitte anordnen &amp; ein-/ausblenden</h3>
+                  {content.home.sectionOrder.map((secId, idx) => {
+                    const isHidden = content.home.hiddenSections.includes(secId);
+                    return (
+                      <div
+                        key={secId}
+                        className={`studio-section-row ${
+                          activeHomeSection === secId ? 'studio-section-row--active' : ''
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveHomeSection(secId);
+                            selectStudioBlock(secId);
+                          }}
+                          style={{
+                            background: 'none',
+                            border: 0,
+                            color: isHidden ? '#777' : '#f0ede4',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            fontSize: '0.82rem',
+                            flex: 1,
+                          }}
+                        >
+                          {SECTION_NAMES[secId]}
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-mini-btn"
+                          onClick={() => moveHomeSection(idx, -1)}
+                          title="Nach oben"
+                        >
+                          <ArrowUp size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-mini-btn"
+                          onClick={() => moveHomeSection(idx, 1)}
+                          title="Nach unten"
+                        >
+                          <ArrowDown size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-mini-btn"
+                          onClick={() => toggleHomeSectionVisibility(secId)}
+                          title={isHidden ? 'Einblenden' : 'Ausblenden'}
+                        >
+                          {isHidden ? <EyeOff size={13} /> : <Eye size={13} />}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {activeHomeSection === 'hero' && (
+                  <div className="studio-card">
+                    <h3 className="studio-card__title">Hero-Bereich bearbeiten</h3>
+                    <div className="studio-field">
+                      <label>Überschrift Zeile 1</label>
+                      <input
+                        type="text"
+                        value={content.home.hero.line1}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: { ...p.home, hero: { ...p.home.hero, line1: e.target.value } },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Überschrift Zeile 2</label>
+                      <input
+                        type="text"
+                        value={content.home.hero.line2}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: { ...p.home, hero: { ...p.home.hero, line2: e.target.value } },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Unterzeile 1 (kursiv)</label>
+                      <input
+                        type="text"
+                        value={content.home.hero.subtitleLine1}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              hero: { ...p.home.hero, subtitleLine1: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Unterzeile 2 (kursiv)</label>
+                      <input
+                        type="text"
+                        value={content.home.hero.subtitleLine2}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              hero: { ...p.home.hero, subtitleLine2: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    {renderImagePicker('Projektor-Hintergrundbild', content.home.hero.projectorImage, (url) =>
+                      updateContent((p) => ({
+                        ...p,
+                        home: { ...p.home, hero: { ...p.home.hero, projectorImage: url } },
+                      })),
+                    )}
+                  </div>
+                )}
+
+                {activeHomeSection === 'museum' && (
+                  <div className="studio-card">
+                    <h3 className="studio-card__title">Abschnitt „Das Museum“</h3>
+                    <div className="studio-field">
+                      <label>Überschrift</label>
+                      <input
+                        type="text"
+                        value={content.home.museumSpread.heading}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              museumSpread: { ...p.home.museumSpread, heading: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Redaktionstext</label>
+                      <textarea
+                        value={content.home.museumSpread.body}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              museumSpread: { ...p.home.museumSpread, body: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Button-Text</label>
+                      <input
+                        type="text"
+                        value={content.home.museumSpread.ctaLabel}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              museumSpread: { ...p.home.museumSpread, ctaLabel: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    {renderImagePicker('Linkes S/W-Foto', content.home.museumSpread.photoImage, (url) =>
+                      updateContent((p) => ({
+                        ...p,
+                        home: {
+                          ...p.home,
+                          museumSpread: { ...p.home.museumSpread, photoImage: url },
+                        },
+                      })),
+                    )}
+                    {renderImagePicker('Rechtes Halftone-Motiv', content.home.museumSpread.halftoneImage, (url) =>
+                      updateContent((p) => ({
+                        ...p,
+                        home: {
+                          ...p.home,
+                          museumSpread: { ...p.home.museumSpread, halftoneImage: url },
+                        },
+                      })),
+                    )}
+                  </div>
+                )}
+
+                {activeHomeSection === 'pillars' && (
+                  <div className="studio-card">
+                    <h3 className="studio-card__title">Kino zum Anfassen (3 Säulen)</h3>
+                    <div className="studio-field">
+                      <label>Überschrift</label>
+                      <input
+                        type="text"
+                        value={content.home.pillars.heading}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: { ...p.home, pillars: { ...p.home.pillars, heading: e.target.value } },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Einleitung</label>
+                      <textarea
+                        value={content.home.pillars.lead}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: { ...p.home, pillars: { ...p.home.pillars, lead: e.target.value } },
+                          }))
+                        }
+                      />
+                    </div>
+                    {content.home.pillars.items.map((item, idx) => (
+                      <div key={idx} className="studio-card" style={{ background: '#141414' }}>
+                        <div className="studio-field">
+                          <label>Säule {item.num} – Titel</label>
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) =>
+                              updateContent((p) => {
+                                const items = [...p.home.pillars.items];
+                                items[idx] = { ...items[idx], title: e.target.value };
+                                return { ...p, home: { ...p.home, pillars: { ...p.home.pillars, items } } };
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="studio-field">
+                          <label>Beschreibung</label>
+                          <textarea
+                            value={item.text}
+                            onChange={(e) =>
+                              updateContent((p) => {
+                                const items = [...p.home.pillars.items];
+                                items[idx] = { ...items[idx], text: e.target.value };
+                                return { ...p, home: { ...p.home, pillars: { ...p.home.pillars, items } } };
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    {renderImagePicker('Panorama-Foto', content.home.pillars.panoramaImage, (url) =>
+                      updateContent((p) => ({
+                        ...p,
+                        home: { ...p.home, pillars: { ...p.home.pillars, panoramaImage: url } },
+                      })),
+                    )}
+                  </div>
+                )}
+
+                {activeHomeSection === 'collection' && (
+                  <div className="studio-card">
+                    <h3 className="studio-card__title">Sammlungs-Einblick</h3>
+                    <div className="studio-field">
+                      <label>Überschrift</label>
+                      <input
+                        type="text"
+                        value={content.home.collectionSection.heading}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              collectionSection: { ...p.home.collectionSection, heading: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Button-Text</label>
+                      <input
+                        type="text"
+                        value={content.home.collectionSection.ctaLabel}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              collectionSection: { ...p.home.collectionSection, ctaLabel: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {activeHomeSection === 'program' && (
+                  <div className="studio-card">
+                    <h3 className="studio-card__title">Programm &amp; Chronik</h3>
+                    <div className="studio-field">
+                      <label>Überschrift</label>
+                      <input
+                        type="text"
+                        value={content.home.programSection.heading}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              programSection: { ...p.home.programSection, heading: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Samstagstreffen-Hinweis</label>
+                      <textarea
+                        value={content.vereinInfo.exhibitionLocation.saturdayMeeting}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            vereinInfo: {
+                              ...p.vereinInfo,
+                              exhibitionLocation: {
+                                ...p.vereinInfo.exhibitionLocation,
+                                saturdayMeeting: e.target.value,
+                              },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {activeHomeSection === 'visit' && (
+                  <div className="studio-card">
+                    <h3 className="studio-card__title">Besuch &amp; Spende</h3>
+                    <div className="studio-field">
+                      <label>Besuchsbox Überschrift</label>
+                      <input
+                        type="text"
+                        value={content.home.visitSection.heading}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              visitSection: { ...p.home.visitSection, heading: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Spenden-Überschrift</label>
+                      <input
+                        type="text"
+                        value={content.home.visitSection.supportHeading}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              visitSection: { ...p.home.visitSection, supportHeading: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Spendentext</label>
+                      <textarea
+                        value={content.home.visitSection.supportBody}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              visitSection: { ...p.home.visitSection, supportBody: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* TAB 2: DESIGN & COLORS */}
+            {activeTab === 'design' && (
+              <div className="studio-card">
+                <h3 className="studio-card__title">Farbpalette (Live-Vorschau)</h3>
+                {(
+                  [
+                    ['black', 'Tiefschwarz (Hintergrund)'],
+                    ['ivory', 'Elfenbein (Papier)'],
+                    ['red', 'Kinorot (Akzent)'],
+                    ['paperGray', 'Papiergrau (Sekundär)'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div key={key} className="studio-field">
+                    <label>{label}</label>
+                    <div className="studio-color-row">
+                      <input
+                        type="color"
+                        value={content.theme[key]}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            theme: { ...p.theme, [key]: e.target.value },
+                          }))
+                        }
+                      />
+                      <input
+                        type="text"
+                        value={content.theme[key]}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            theme: { ...p.theme, [key]: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={content.theme.filmGrain}
+                    onChange={(e) =>
+                      updateContent((p) => ({
+                        ...p,
+                        theme: { ...p.theme, filmGrain: e.target.checked },
+                      }))
+                    }
+                  />
+                  <span>Analoge Filmkörnung auf dunklen Flächen anzeigen</span>
+                </label>
+              </div>
+            )}
+
+            {/* TAB 3: SAMMLUNG CRUD */}
+            {activeTab === 'sammlung' && (
+              <>
+                <button
+                  type="button"
+                  className="studio-publish-btn"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() =>
+                    updateContent((p) => ({
+                      ...p,
+                      collection: [
+                        {
+                          id: `exponat-${Date.now()}`,
+                          archiveNumber: `KMB-ARC-${String(p.collection.length + 1).padStart(2, '0')}`,
+                          category: 'Projektionstechnik',
+                          title: 'Neuer Sammlungsbereich',
+                          era: 'Zeitraum',
+                          formatSpec: '35 mm',
+                          image: '/images/ueber-uns-technik.jpg',
+                          imageAlt: 'Neues Exponat',
+                          shortDescription: 'Kurze Beschreibung des Sammlungsbereichs.',
+                          details: ['Detailpunkt 1'],
+                          aspect: 'wide',
+                        },
+                        ...p.collection,
+                      ],
+                    }))
+                  }
+                >
+                  <Plus size={16} />
+                  <span>Neues Exponat hinzufügen</span>
+                </button>
+
+                {content.collection.map((item, idx) => (
+                  <div key={item.id} className="studio-card">
+                    <div className="studio-card__head">
+                      <h3 className="studio-card__title">{item.archiveNumber}</h3>
+                      <button
+                        type="button"
+                        className="studio-mini-btn studio-mini-btn--danger"
+                        onClick={() =>
+                          updateContent((p) => ({
+                            ...p,
+                            collection: p.collection.filter((_, i) => i !== idx),
+                          }))
+                        }
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    <div className="studio-field">
+                      <label>Titel</label>
+                      <input
+                        type="text"
+                        value={item.title}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.collection];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            return { ...p, collection: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Archivnummer</label>
+                      <input
+                        type="text"
+                        value={item.archiveNumber}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.collection];
+                            next[idx] = { ...next[idx], archiveNumber: e.target.value };
+                            return { ...p, collection: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Kategorie</label>
+                      <select
+                        value={item.category}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.collection];
+                            next[idx] = {
+                              ...next[idx],
+                              category: e.target.value as SiteContent['collection'][number]['category'],
+                            };
+                            return { ...p, collection: next };
+                          })
+                        }
+                      >
+                        <option value="Projektionstechnik">Projektionstechnik</option>
+                        <option value="Filmformate">Filmformate</option>
+                        <option value="Filmtheater-Archiv">Filmtheater-Archiv</option>
+                        <option value="Plakatkunst & Literatur">Plakatkunst &amp; Literatur</option>
+                      </select>
+                    </div>
+                    <div className="studio-field">
+                      <label>Beschreibung</label>
+                      <textarea
+                        value={item.shortDescription}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.collection];
+                            next[idx] = { ...next[idx], shortDescription: e.target.value };
+                            return { ...p, collection: next };
+                          })
+                        }
+                      />
+                    </div>
+                    {renderImagePicker('Foto', item.image, (url) =>
+                      updateContent((p) => {
+                        const next = [...p.collection];
+                        next[idx] = { ...next[idx], image: url };
+                        return { ...p, collection: next };
+                      }),
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* TAB 4: AUSSTELLUNGEN CRUD */}
+            {activeTab === 'ausstellungen' && (
+              <>
+                <button
+                  type="button"
+                  className="studio-publish-btn"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() =>
+                    updateContent((p) => ({
+                      ...p,
+                      exhibitions: [
+                        ...p.exhibitions,
+                        {
+                          id: `ausstellung-${Date.now()}`,
+                          status: 'Archiv',
+                          period: '2026',
+                          title: 'Neue Ausstellung',
+                          location: 'Berlin',
+                          image: '/images/ausstellung-innen.jpg',
+                          imageAlt: 'Ausstellungsansicht',
+                          description: 'Beschreibung der Ausstellung.',
+                          highlights: ['Highlight 1'],
+                        },
+                      ],
+                    }))
+                  }
+                >
+                  <Plus size={16} />
+                  <span>Neue Ausstellung hinzufügen</span>
+                </button>
+
+                {content.exhibitions.map((ex, idx) => (
+                  <div key={ex.id} className="studio-card">
+                    <div className="studio-card__head">
+                      <h3 className="studio-card__title">{ex.status}</h3>
+                      <button
+                        type="button"
+                        className="studio-mini-btn studio-mini-btn--danger"
+                        onClick={() =>
+                          updateContent((p) => ({
+                            ...p,
+                            exhibitions: p.exhibitions.filter((_, i) => i !== idx),
+                          }))
+                        }
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    <div className="studio-field">
+                      <label>Titel</label>
+                      <input
+                        type="text"
+                        value={ex.title}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.exhibitions];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            return { ...p, exhibitions: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Zeitraum</label>
+                      <input
+                        type="text"
+                        value={ex.period}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.exhibitions];
+                            next[idx] = { ...next[idx], period: e.target.value };
+                            return { ...p, exhibitions: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Ort</label>
+                      <input
+                        type="text"
+                        value={ex.location}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.exhibitions];
+                            next[idx] = { ...next[idx], location: e.target.value };
+                            return { ...p, exhibitions: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Beschreibung</label>
+                      <textarea
+                        value={ex.description}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.exhibitions];
+                            next[idx] = { ...next[idx], description: e.target.value };
+                            return { ...p, exhibitions: next };
+                          })
+                        }
+                      />
+                    </div>
+                    {renderImagePicker('Foto', ex.image, (url) =>
+                      updateContent((p) => {
+                        const next = [...p.exhibitions];
+                        next[idx] = { ...next[idx], image: url };
+                        return { ...p, exhibitions: next };
+                      }),
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* TAB 5: VERANSTALTUNGEN / CHRONIK CRUD */}
+            {activeTab === 'chronik' && (
+              <>
+                <button
+                  type="button"
+                  className="studio-publish-btn"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() =>
+                    updateContent((p) => ({
+                      ...p,
+                      chronicleEvents: [
+                        {
+                          id: `event-${Date.now()}`,
+                          year: new Date().getFullYear(),
+                          dateLabel: 'Neues Datum',
+                          timeLabel: '19:00 Uhr',
+                          title: 'Neue Veranstaltung',
+                          location: 'ALEXA Shopping Center, 2. OG',
+                          city: 'Berlin',
+                          category: 'Vorführung',
+                          description: 'Beschreibung der Veranstaltung.',
+                        },
+                        ...p.chronicleEvents,
+                      ],
+                    }))
+                  }
+                >
+                  <Plus size={16} />
+                  <span>Neue Veranstaltung hinzufügen</span>
+                </button>
+
+                {content.chronicleEvents.map((ev, idx) => (
+                  <div key={ev.id} className="studio-card">
+                    <div className="studio-card__head">
+                      <h3 className="studio-card__title">{ev.dateLabel}</h3>
+                      <button
+                        type="button"
+                        className="studio-mini-btn studio-mini-btn--danger"
+                        onClick={() =>
+                          updateContent((p) => ({
+                            ...p,
+                            chronicleEvents: p.chronicleEvents.filter((_, i) => i !== idx),
+                          }))
+                        }
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    <div className="studio-field">
+                      <label>Titel</label>
+                      <input
+                        type="text"
+                        value={ev.title}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Datum</label>
+                      <input
+                        type="text"
+                        value={ev.dateLabel}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], dateLabel: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Ort</label>
+                      <input
+                        type="text"
+                        value={ev.location}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], location: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Kategorie</label>
+                      <select
+                        value={ev.category}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = {
+                              ...next[idx],
+                              category: e.target.value as SiteContent['chronicleEvents'][number]['category'],
+                            };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      >
+                        <option value="70mm-Festival">70mm-Festival</option>
+                        <option value="Vorführung">Vorführung</option>
+                        <option value="Ausstellung">Ausstellung</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Kooperation">Kooperation</option>
+                      </select>
+                    </div>
+                    <div className="studio-field">
+                      <label>Beschreibung</label>
+                      <textarea
+                        value={ev.description || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], description: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* TAB 6: KINOGESCHICHTE CRUD */}
+            {activeTab === 'geschichte' && (
+              <>
+                <button
+                  type="button"
+                  className="studio-publish-btn"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() =>
+                    updateContent((p) => ({
+                      ...p,
+                      historyChapters: [
+                        ...p.historyChapters,
+                        {
+                          year: '2026',
+                          eraLabel: 'Neue Epoche',
+                          title: 'Neues Kapitel',
+                          summary: 'Zusammenfassung.',
+                          details: 'Weiterführender Text.',
+                          image: '/images/ausstellung-innen.jpg',
+                          imageAlt: 'Historisches Bild',
+                          imageCaption: 'Bildunterschrift',
+                          theme: p.historyChapters.length % 2 === 0 ? 'dark' : 'ivory',
+                        },
+                      ],
+                    }))
+                  }
+                >
+                  <Plus size={16} />
+                  <span>Neues Kapitel hinzufügen</span>
+                </button>
+
+                {content.historyChapters.map((ch, idx) => (
+                  <div key={idx} className="studio-card">
+                    <div className="studio-card__head">
+                      <h3 className="studio-card__title">Jahr {ch.year}</h3>
+                      <button
+                        type="button"
+                        className="studio-mini-btn studio-mini-btn--danger"
+                        onClick={() =>
+                          updateContent((p) => ({
+                            ...p,
+                            historyChapters: p.historyChapters.filter((_, i) => i !== idx),
+                          }))
+                        }
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    <div className="studio-field">
+                      <label>Jahreszahl</label>
+                      <input
+                        type="text"
+                        value={ch.year}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.historyChapters];
+                            next[idx] = { ...next[idx], year: e.target.value };
+                            return { ...p, historyChapters: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Überschrift</label>
+                      <input
+                        type="text"
+                        value={ch.title}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.historyChapters];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            return { ...p, historyChapters: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Zusammenfassung</label>
+                      <textarea
+                        value={ch.summary}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.historyChapters];
+                            next[idx] = { ...next[idx], summary: e.target.value };
+                            return { ...p, historyChapters: next };
+                          })
+                        }
+                      />
+                    </div>
+                    {renderImagePicker('Kapitel-Foto', ch.image, (url) =>
+                      updateContent((p) => {
+                        const next = [...p.historyChapters];
+                        next[idx] = { ...next[idx], image: url };
+                        return { ...p, historyChapters: next };
+                      }),
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* TAB 7: VEREIN, BESUCH & KONTAKT */}
+            {activeTab === 'verein' && (
+              <>
+                <div className="studio-card">
+                  <h3 className="studio-card__title">Ausstellungsstandort &amp; Öffnungszeiten</h3>
+                  <div className="studio-field">
+                    <label>Standort</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.venue}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              venue: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Öffnungszeiten</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.hoursNote}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              hoursNote: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Eintritt</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.admission}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              admission: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="studio-card">
+                  <h3 className="studio-card__title">Kontakt &amp; Social Media</h3>
+                  <div className="studio-field">
+                    <label>E-Mail</label>
+                    <input
+                      type="email"
+                      value={content.vereinInfo.contact.email}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            contact: { ...p.vereinInfo.contact, email: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Telefon</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.contact.phone}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            contact: { ...p.vereinInfo.contact, phone: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Instagram URL</label>
+                    <input
+                      type="url"
+                      value={content.vereinInfo.contact.instagram}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            contact: { ...p.vereinInfo.contact, instagram: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Facebook URL</label>
+                    <input
+                      type="url"
+                      value={content.vereinInfo.contact.facebook}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            contact: { ...p.vereinInfo.contact, facebook: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="studio-card">
+                  <h3 className="studio-card__title">Spendenkonto &amp; Beitrag</h3>
+                  <div className="studio-field">
+                    <label>IBAN</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.bank.iban}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            bank: { ...p.vereinInfo.bank, iban: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Jahresbeitrag</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.bank.annualFee}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            bank: { ...p.vereinInfo.bank, annualFee: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* TAB 8: MEDIATHEK */}
+            {activeTab === 'medien' && (
+              <>
+                <label className="studio-publish-btn" style={{ width: '100%', justifyContent: 'center' }}>
+                  <Upload size={15} />
+                  <span>Eigenes Bild hochladen</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleMediaUpload}
+                    style={{ display: 'none' }}
+                  />
+                </label>
+                <p style={{ fontSize: '0.78rem', color: '#b8b4ab', margin: 0 }}>
+                  Hochgeladene Bilder werden automatisch optimiert und stehen direkt in allen
+                  Bild-Auswahlfeldern (Hero, Museum, Sammlung, Ausstellungen, Geschichte) bereit.
+                </p>
+
+                <div className="studio-media-grid">
+                  {content.mediaLibrary.map((m, i) => (
+                    <div key={i} className="studio-media-tile">
+                      <img src={m.url} alt={m.name} loading="lazy" />
+                      <span className="studio-media-tile__label" title={m.name}>
+                        {m.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* TAB 9: SYSTEM & BACKUP */}
+            {activeTab === 'system' && (
+              <>
+                <form className="studio-card" onSubmit={handlePasswordChange}>
+                  <h3 className="studio-card__title">Admin-Passwort ändern</h3>
+                  <div className="studio-field">
+                    <label>Neues Passwort (mind. 6 Zeichen)</label>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Neues Passwort…"
+                    />
+                  </div>
+                  <button type="submit" className="studio-mini-btn">
+                    Passwort speichern
+                  </button>
+                </form>
+
+                <div className="studio-card">
+                  <h3 className="studio-card__title">Backup &amp; Wiederherstellung</h3>
+                  <button type="button" className="studio-mini-btn" onClick={handleExportJson}>
+                    <Download size={14} />
+                    <span>Gesamte Website als JSON exportieren</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="studio-mini-btn"
+                    onClick={() => importInputRef.current?.click()}
+                  >
+                    <Upload size={14} />
+                    <span>JSON-Backup importieren</span>
+                  </button>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept="application/json"
+                    onChange={handleImportJson}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    className="studio-mini-btn studio-mini-btn--danger"
+                    onClick={() => {
+                      resetToDefaults();
+                      showToast('Auf Originalzustand zurückgesetzt. Klicke „Veröffentlichen“ zum Übernehmen.');
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                    <span>Auf Originalzustand zurücksetzen</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </aside>
+
+        {/* Live Interactive Website Canvas */}
+        <section className="studio-canvas-area" aria-label="Live-Vorschau der Website">
+          <div className={`studio-canvas-frame studio-canvas-frame--${viewport}`}>
+            <SiteHeader />
+            <main>{renderPreviewPage()}</main>
+            <SiteFooter />
+          </div>
+        </section>
+      </div>
+
+      {toast && (
+        <div className="studio-toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

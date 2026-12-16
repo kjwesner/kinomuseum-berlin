@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import { VEREIN_INFO } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SiteFooter.css';
 
 export function SiteFooter() {
+  const { content } = useSiteContent();
+  const VEREIN_INFO = content.vereinInfo;
   return (
     <footer className="site-footer" role="contentinfo">
       <div className="container">

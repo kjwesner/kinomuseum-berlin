@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FilmstripDivider } from '../components/FilmstripDivider';
-import { HISTORY_CHAPTERS } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function KinogeschichtePage() {
+  const { content } = useSiteContent();
+  const HISTORY_CHAPTERS = content.historyChapters;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

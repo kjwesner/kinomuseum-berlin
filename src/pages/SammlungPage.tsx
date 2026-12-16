@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { COLLECTION_ITEMS, type CollectionItem } from '../data/museumData';
+import { type CollectionItem } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 const CATEGORIES: Array<'Alle' | CollectionItem['category']> = [
@@ -13,6 +14,8 @@ const CATEGORIES: Array<'Alle' | CollectionItem['category']> = [
 ];
 
 export function SammlungPage() {
+  const { content } = useSiteContent();
+  const COLLECTION_ITEMS = content.collection;
   const [activeCategory, setActiveCategory] = useState<'Alle' | CollectionItem['category']>('Alle');
 
   useEffect(() => {

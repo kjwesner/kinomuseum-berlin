@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { EXHIBITIONS, VEREIN_INFO } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import { FilmstripDivider } from '../components/FilmstripDivider';
 import './SubPages.css';
 
 export function AusstellungPage() {
+  const { content } = useSiteContent();
+  const EXHIBITIONS = content.exhibitions;
+  const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
     document.title = 'Ausstellungen | Kinomuseum Berlin e. V.';
   }, []);

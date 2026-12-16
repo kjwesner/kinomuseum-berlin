@@ -187,6 +187,54 @@ a {
   font-style: italic;
 }
 
+.no-film-grain .film-grain::after {
+  display: none;
+}
+
+/* Wix-artiger Auswahlrahmen im /admin/dashboard Live-Canvas */
+.studio-block {
+  position: relative;
+}
+
+.studio-block--editable {
+  cursor: pointer;
+  outline: 2px dashed transparent;
+  outline-offset: -3px;
+  transition: outline-color 0.15s ease;
+}
+
+.studio-block--editable:hover {
+  outline-color: #a32328;
+}
+
+.studio-block--selected {
+  outline: 2px solid #a32328 !important;
+  outline-offset: -2px;
+}
+
+.studio-block__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 40;
+  background-color: #a32328;
+  color: #ffffff;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.studio-block--editable:hover .studio-block__badge,
+.studio-block--selected .studio-block__badge {
+  opacity: 1;
+}
+
 /* Reduzierte Bewegung berücksichtigen */
 @media (prefers-reduced-motion: reduce) {
   html {

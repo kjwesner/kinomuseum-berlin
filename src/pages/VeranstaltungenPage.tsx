@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CHRONICLE_EVENTS, VEREIN_INFO, type ChronicleEvent } from '../data/museumData';
+import { type ChronicleEvent } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 const EVENT_CATEGORIES: Array<'Alle' | ChronicleEvent['category']> = [
@@ -12,6 +13,9 @@ const EVENT_CATEGORIES: Array<'Alle' | ChronicleEvent['category']> = [
 ];
 
 export function VeranstaltungenPage() {
+  const { content } = useSiteContent();
+  const CHRONICLE_EVENTS = content.chronicleEvents;
+  const VEREIN_INFO = content.vereinInfo;
   const [selectedCategory, setSelectedCategory] = useState<'Alle' | ChronicleEvent['category']>(
     'Alle',
   );

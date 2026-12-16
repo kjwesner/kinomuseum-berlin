@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { VEREIN_INFO } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 export function BesuchPage() {
+  const { content } = useSiteContent();
+  const VEREIN_INFO = content.vereinInfo;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');

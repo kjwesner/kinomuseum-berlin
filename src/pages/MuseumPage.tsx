@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { RedStroke } from '../components/RedStroke';
 import { FilmstripDivider } from '../components/FilmstripDivider';
-import { CURRENT_PROJECTS } from '../data/museumData';
+import { useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 export function MuseumPage() {
+  const { content } = useSiteContent();
+  const CURRENT_PROJECTS = content.currentProjects;
   useEffect(() => {
     document.title = 'Das Museum | Kinomuseum Berlin e. V.';
   }, []);
