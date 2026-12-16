@@ -61,7 +61,8 @@
 }
 
 .filter-btn {
-  padding: 0.55rem 1.1rem;
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
   border: 1.5px solid var(--kmb-black);
   background: transparent;
   color: var(--kmb-black);
@@ -190,6 +191,14 @@
   align-items: center;
 }
 
+.history-chapter__grid--reverse .history-chapter__text {
+  order: 2;
+}
+
+.history-chapter__grid--reverse .history-chapter__media {
+  order: 1;
+}
+
 .history-chapter__year {
   display: block;
   font-family: var(--font-display);
@@ -298,7 +307,9 @@
     grid-template-columns: 1fr;
   }
 
-  .archive-entry--alt .archive-entry__media {
+  .archive-entry--alt .archive-entry__media,
+  .history-chapter__grid--reverse .history-chapter__text,
+  .history-chapter__grid--reverse .history-chapter__media {
     order: 0;
   }
 }

@@ -90,7 +90,7 @@ export function VeranstaltungenPage() {
             className="display-title"
             style={{ fontSize: 'var(--text-2xl)', margin: '0.35rem 0 1.75rem' }}
           >
-            VERANSTALTUNGSCHRONIK
+            VERANSTALTUNGS&shy;CHRONIK
           </h2>
 
           <div className="filter-bar" role="group" aria-label="Chronik nach Kategorie filtern">

@@ -223,7 +223,7 @@ export const EXHIBITIONS: ExhibitionItem[] = [
     id: 'filmtheaterarchitektur-international',
     status: 'In Planung',
     period: 'Ab Herbst 2025 geplant',
-    title: 'Große Ausstellung zur Filmtheaterarchitektur international',
+    title: 'Große Ausstellung zur Filmtheater\u00ADarchitektur international',
     location: 'Standort in Vorbereitung (Berlin)',
     image: '/images/astor-gallerie-2010.jpg',
     imageAlt: 'Archivtafel zur Berliner Filmtheaterarchitektur mit Royal Palast und City im Europacenter',

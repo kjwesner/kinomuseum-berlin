@@ -58,8 +58,12 @@ export function KinogeschichtePage() {
             }`}
             aria-labelledby={`chapter-${chapter.year}`}
           >
-            <div className="container history-chapter__grid">
-              <div style={{ order: idx % 2 === 1 ? 2 : 1 }}>
+            <div
+              className={`container history-chapter__grid ${
+                idx % 2 === 1 ? 'history-chapter__grid--reverse' : ''
+              }`}
+            >
+              <div className="history-chapter__text">
                 <span className="history-chapter__year">{chapter.year}</span>
                 <span
                   className="archive-code"
@@ -91,7 +95,7 @@ export function KinogeschichtePage() {
                 </p>
               </div>
 
-              <figure style={{ margin: 0, order: idx % 2 === 1 ? 1 : 2 }}>
+              <figure className="history-chapter__media" style={{ margin: 0 }}>
                 <img
                   src={chapter.image}
                   alt={chapter.imageAlt}

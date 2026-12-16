@@ -106,15 +106,16 @@
   color: var(--kmb-white);
 }
 
-/* Mobile Toggle Button */
+/* Mobile Toggle Button (mind. 44px Touch-Ziel nach WCAG 2.2 AA) */
 .site-header__toggle {
   display: none;
   align-items: center;
   gap: 0.55rem;
+  min-height: 44px;
   background: transparent;
   border: 1.5px solid rgba(240, 237, 228, 0.35);
   color: var(--kmb-ivory);
-  padding: 0.45rem 0.85rem;
+  padding: 0.5rem 0.95rem;
   font-family: var(--font-cond);
   font-size: 0.88rem;
   font-weight: 600;
@@ -198,5 +199,22 @@
 
   .site-header__toggle {
     display: inline-flex;
+  }
+}
+
+@media (max-height: 820px) {
+  .mobile-menu {
+    padding: 1.15rem var(--gutter) 1.5rem;
+  }
+
+  .mobile-menu__link {
+    padding: 0.5rem 0;
+    font-size: clamp(1.45rem, 5.4vw, 1.95rem);
+  }
+
+  .mobile-menu__meta {
+    margin-top: 1.15rem;
+    padding-top: 0.9rem;
+    font-size: 0.86rem;
   }
 }

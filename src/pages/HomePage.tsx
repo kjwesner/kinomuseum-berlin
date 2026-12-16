@@ -53,16 +53,19 @@ export function HomePage() {
         ease: 'sine.inOut',
       });
 
-      // Subtiler Parallax auf den Filmstreifen rechts im Abschnitt "Das Museum"
-      gsap.to('.museum-spread__film-edge', {
-        y: -36,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.museum-spread',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.8,
-        },
+      // Subtiler Parallax auf den Filmstreifen rechts im Abschnitt "Das Museum" (nur Desktop)
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1101px)', () => {
+        gsap.to('.museum-spread__film-edge', {
+          y: -36,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.museum-spread',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        });
       });
     }, rootRef);
 
