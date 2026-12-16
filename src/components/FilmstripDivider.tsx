@@ -16,14 +16,15 @@ export function FilmstripDivider({ direction = 'left' }: FilmstripDividerProps) 
     if (prefersReduced || !trackRef.current) return;
 
     const el = trackRef.current;
-    const shift = direction === 'left' ? -110 : 110;
+    const fromX = direction === 'left' ? -120 : -240;
+    const toX = direction === 'left' ? -240 : -120;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { x: direction === 'left' ? 0 : -110 },
+        { x: fromX },
         {
-          x: shift,
+          x: toX,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
@@ -41,7 +42,7 @@ export function FilmstripDivider({ direction = 'left' }: FilmstripDividerProps) 
   return (
     <div className="filmstrip-divider" aria-hidden="true">
       <div className="filmstrip-divider__track" ref={trackRef}>
-        {Array.from({ length: 64 }).map((_, i) => (
+        {Array.from({ length: 140 }).map((_, i) => (
           <span key={i} className="filmstrip-divider__hole" />
         ))}
       </div>
