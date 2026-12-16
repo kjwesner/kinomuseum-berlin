@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { type ChronicleEvent } from '../data/museumData';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableText } from '../components/EditableText';
@@ -143,6 +144,20 @@ export function VeranstaltungenPage() {
                         value={ev.description}
                         className="chronicle-item__desc"
                       />
+                    )}
+                    {ev.linkUrl && ev.linkUrl.trim() && (
+                      <div style={{ marginTop: '1rem' }}>
+                        <a
+                          href={ev.linkUrl.trim()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="kmb-btn kmb-btn--dark"
+                          style={{ padding: '0.55rem 1.1rem', fontSize: '0.84rem' }}
+                        >
+                          <span>{ev.linkLabel?.trim() || 'Mehr erfahren'}</span>
+                          <ExternalLink size={14} aria-hidden="true" />
+                        </a>
+                      </div>
                     )}
                   </div>
 

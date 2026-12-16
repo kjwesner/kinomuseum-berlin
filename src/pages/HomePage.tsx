@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, ExternalLink } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RedStroke } from '../components/RedStroke';
@@ -437,6 +437,20 @@ export function HomePage() {
                       <span className="program-row__venue">
                         {ev.location} · {ev.city}
                       </span>
+                      {ev.linkUrl && ev.linkUrl.trim() && (
+                        <div style={{ marginTop: '0.65rem' }}>
+                          <a
+                            href={ev.linkUrl.trim()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="kmb-btn kmb-btn--light"
+                            style={{ padding: '0.45rem 0.95rem', fontSize: '0.8rem' }}
+                          >
+                            <span>{ev.linkLabel?.trim() || 'Mehr erfahren'}</span>
+                            <ExternalLink size={13} aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                     <span className="program-row__tag">{ev.category}</span>
                   </li>

@@ -291,6 +291,8 @@ export interface ChronicleEvent {
   category: '70mm-Festival' | 'Ausstellung' | 'Workshop' | 'Vorführung' | 'Kooperation';
   description?: string;
   image?: string;
+  linkUrl?: string;
+  linkLabel?: string;
 }
 
 export const CHRONICLE_EVENTS: ChronicleEvent[] = [

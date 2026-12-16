@@ -1294,6 +1294,8 @@ export function AdminDashboardPage() {
                           city: 'Berlin',
                           category: 'Vorführung',
                           description: 'Beschreibung der Veranstaltung.',
+                          linkUrl: '',
+                          linkLabel: '',
                         },
                         ...p.chronicleEvents,
                       ],
@@ -1393,6 +1395,36 @@ export function AdminDashboardPage() {
                           updateContent((p) => {
                             const next = [...p.chronicleEvents];
                             next[idx] = { ...next[idx], description: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Link-URL (optional, z. B. Tickets / Infos)</label>
+                      <input
+                        type="url"
+                        placeholder="https://…"
+                        value={ev.linkUrl || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], linkUrl: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Link-Beschriftung (optional)</label>
+                      <input
+                        type="text"
+                        placeholder="z. B. Tickets & Infos"
+                        value={ev.linkLabel || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], linkLabel: e.target.value };
                             return { ...p, chronicleEvents: next };
                           })
                         }
