@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Mail, ShieldCheck } from 'lucide-react';
 import {
   CMS_API_BASE,
   getStoredAdminToken,
@@ -38,9 +38,6 @@ export function AdminLoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-
-  const [showFallback, setShowFallback] = useState(false);
-  const [fallbackPassword, setFallbackPassword] = useState('');
 
   const googleBtnRef = useRef<HTMLDivElement>(null);
   const pinInputsRef = useRef<Array<HTMLInputElement | null>>([]);
@@ -245,34 +242,6 @@ export function AdminLoginPage() {
     void submitPin(code);
   };
 
-  const handleFallbackLogin = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    try {
-      const res = await fetch(`${CMS_API_BASE}/api/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: fallbackPassword }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        token?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !data.token) {
-        setError(data.error || 'Falsches Passwort.');
-        return;
-      }
-      setStoredAdminToken(data.token);
-      navigate('/admin/dashboard', { replace: true });
-    } catch {
-      setError('Verbindung zum Server fehlgeschlagen.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <div className="admin-auth-page film-grain">
       <div className="admin-auth-card">
@@ -431,39 +400,6 @@ export function AdminLoginPage() {
             </div>
           </form>
         )}
-
-        {/* Notfall-Passwort-Zugang (damit Erst-Einrichtung von Google ID & Resend Key sofort klappt) */}
-        <div className="admin-fallback-section">
-          <button
-            type="button"
-            className="admin-text-btn"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
-            onClick={() => setShowFallback((v) => !v)}
-          >
-            <KeyRound size={13} aria-hidden="true" />
-            <span>{showFallback ? 'Passwort-Anmeldung ausblenden' : 'Mit Notfall-Passwort anmelden'}</span>
-          </button>
-
-          {showFallback && (
-            <form
-              className="admin-auth-form"
-              style={{ marginTop: '0.85rem' }}
-              onSubmit={handleFallbackLogin}
-            >
-              <input
-                type="password"
-                className="admin-auth-input"
-                placeholder="Notfall-Passwort…"
-                value={fallbackPassword}
-                onChange={(e) => setFallbackPassword(e.target.value)}
-                required
-              />
-              <button type="submit" className="admin-auth-submit" disabled={busy}>
-                <span>{busy ? 'Prüfe…' : 'Ins Studio einloggen'}</span>
-              </button>
-            </form>
-          )}
-        </div>
       </div>
     </div>
   );

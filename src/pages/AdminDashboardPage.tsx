@@ -143,7 +143,6 @@ export function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<InspectorTab>('home');
   const [activeHomeSection, setActiveHomeSection] = useState<HomeSectionId>('hero');
   const [toast, setToast] = useState<string | null>(null);
-  const [newPassword, setNewPassword] = useState('');
   const [adminEmailsText, setAdminEmailsText] = useState('karl.johann.wesner@gmail.com');
   const [googleClientIdInput, setGoogleClientIdInput] = useState('');
   const [resendApiKeyInput, setResendApiKeyInput] = useState('');
@@ -321,33 +320,6 @@ export function AdminDashboardPage() {
       showToast('Erfolgreich veröffentlicht! Alle Änderungen sind jetzt live auf kinomuseumberlin.de.');
     } else {
       showToast(`Fehler beim Veröffentlichen: ${res.error || 'Unbekannt'}`);
-    }
-  };
-
-  const handlePasswordChange = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!token || newPassword.trim().length < 6) {
-      showToast('Das neue Passwort muss mindestens 6 Zeichen haben.');
-      return;
-    }
-    try {
-      const res = await fetch(`${CMS_API_BASE}/api/password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ newPassword: newPassword.trim() }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        showToast(data.error || 'Passwort konnte nicht geändert werden.');
-        return;
-      }
-      setNewPassword('');
-      showToast('Admin-Passwort wurde erfolgreich geändert.');
-    } catch {
-      showToast('Netzwerkfehler beim Ändern des Passworts.');
     }
   };
 
@@ -1764,22 +1736,6 @@ export function AdminDashboardPage() {
                   </div>
                   <button type="submit" className="studio-publish-btn" style={{ justifyContent: 'center' }}>
                     Login-Einstellungen speichern
-                  </button>
-                </form>
-
-                <form className="studio-card" onSubmit={handlePasswordChange}>
-                  <h3 className="studio-card__title">Admin-Passwort ändern</h3>
-                  <div className="studio-field">
-                    <label>Neues Passwort (mind. 6 Zeichen)</label>
-                    <input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Neues Passwort…"
-                    />
-                  </div>
-                  <button type="submit" className="studio-mini-btn">
-                    Passwort speichern
                   </button>
                 </form>
 
