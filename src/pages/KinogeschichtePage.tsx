@@ -41,10 +41,6 @@ export function KinogeschichtePage() {
     <div ref={containerRef}>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">DIGITALE AUSSTELLUNG · 1895 BIS HEUTE</span>
-          </div>
           <h1 className="page-masthead__title">BERLINER KINOGESCHICHTE</h1>
           <p className="page-masthead__lead">
             Von den Brüdern Skladanowsky über die großen Filmpaläste der 1920er Jahre und die

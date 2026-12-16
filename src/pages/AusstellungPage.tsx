@@ -22,10 +22,6 @@ export function AusstellungPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">AUSSTELLUNGEN · BERLIN</span>
-          </div>
           <h1 className="page-masthead__title">AUSSTELLUNGEN</h1>
           <p className="page-masthead__lead">
             Aktuelle Dauerausstellung im ALEXA Shopping Center, laufende Ausstellungsplanungen
@@ -127,12 +123,9 @@ export function AusstellungPage() {
       {/* Ausstellungsarchiv */}
       <section className="surface-ivory editorial-section">
         <div className="container">
-          <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-            RÜCKBLICK · 2010–2013
-          </span>
           <h2
             className="display-title"
-            style={{ fontSize: 'var(--text-2xl)', margin: '0.35rem 0 2.25rem' }}
+            style={{ fontSize: 'var(--text-2xl)', margin: '0 0 2.25rem' }}
           >
             VERGANGENE AUSSTELLUNGEN
           </h2>

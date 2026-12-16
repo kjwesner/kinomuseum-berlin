@@ -26,12 +26,6 @@ export function SammlungDetailPage() {
               <span>Zurück zur Sammlung</span>
             </Link>
           </div>
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">
-              {item.archiveNumber} · {item.category}
-            </span>
-          </div>
           <h1 className="page-masthead__title">{item.title}</h1>
           <p className="page-masthead__lead">{item.shortDescription}</p>
         </div>

@@ -32,10 +32,6 @@ export function BesuchPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">ALEXA SHOPPING CENTER · BERLIN-MITTE</span>
-          </div>
           <h1 className="page-masthead__title">BESUCH &amp; KONTAKT</h1>
           <p className="page-masthead__lead">
             Alle wichtigen Informationen zu Standort, Öffnungszeiten, Eintritt, Anfahrt und
@@ -48,12 +44,9 @@ export function BesuchPage() {
         <div className="container two-col-editorial">
           <div>
             <div className="ticket-box" style={{ marginBottom: '2.5rem' }}>
-              <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                AUSSTELLUNGSSTANDORT
-              </span>
               <h2
                 className="display-title"
-                style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1.25rem' }}
+                style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1.25rem' }}
               >
                 {VEREIN_INFO.exhibitionLocation.venue}
               </h2>
@@ -146,12 +139,9 @@ export function BesuchPage() {
           </div>
 
           <div>
-            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-              NACHRICHT SENDEN
-            </span>
             <h2
               className="display-title"
-              style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1rem' }}
+              style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
               KONTAKTFORMULAR
             </h2>

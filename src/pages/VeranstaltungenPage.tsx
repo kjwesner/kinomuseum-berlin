@@ -35,10 +35,6 @@ export function VeranstaltungenPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">KINOPROGRAMM &amp; CHRONIK</span>
-          </div>
           <h1 className="page-masthead__title">VERANSTALTUNGEN</h1>
           <p className="page-masthead__lead">
             Aktuelle Treffen sowie die dokumentierte Veranstaltungschronik des Kinomuseum Berlin e.
@@ -51,12 +47,9 @@ export function VeranstaltungenPage() {
       <section className="surface-ivory editorial-section" style={{ paddingBottom: '2.5rem' }}>
         <div className="container">
           <div className="ticket-box" style={{ marginBottom: '3.5rem' }}>
-            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-              AKTUELLES PROGRAMM
-            </span>
             <h2
               className="display-title"
-              style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1rem' }}
+              style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
               REGELMÄSSIGES SAMSTAGSTREFFEN
             </h2>
@@ -89,12 +82,9 @@ export function VeranstaltungenPage() {
           </div>
 
           {/* Veranstaltungschronik */}
-          <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-            ARCHIV · 2010 BIS 2025
-          </span>
           <h2
             className="display-title"
-            style={{ fontSize: 'var(--text-2xl)', margin: '0.35rem 0 1.75rem' }}
+            style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1.75rem' }}
           >
             VERANSTALTUNGS&shy;CHRONIK
           </h2>

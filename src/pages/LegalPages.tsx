@@ -13,10 +13,6 @@ export function ImpressumPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">RECHTLICHE ANGABEN</span>
-          </div>
           <h1 className="page-masthead__title">IMPRESSUM</h1>
           <p className="page-masthead__lead">
             Angaben gemäß § 5 DDG sowie Bildnachweise und Lizenzangaben.
@@ -111,10 +107,6 @@ export function DatenschutzPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">DSGVO · DATENSPARSAMKEIT</span>
-          </div>
           <h1 className="page-masthead__title">DATENSCHUTZ</h1>
           <p className="page-masthead__lead">
             Informationen zur Verarbeitung personenbezogener Daten gemäß Datenschutz-Grundverordnung

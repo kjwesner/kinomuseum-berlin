@@ -256,7 +256,6 @@ export function AdminLoginPage() {
           </Link>
         </div>
 
-        <p className="admin-auth-card__eyebrow">ADMIN-ZUGANG · STUDIO</p>
         <h1 className="admin-auth-card__title">ANMELDEN</h1>
         <p className="admin-auth-card__desc">
           Melde dich mit Google an oder fordere einen 6-stelligen Einmal-PIN an deine

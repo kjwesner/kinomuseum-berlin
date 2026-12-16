@@ -17,10 +17,6 @@ export function MuseumPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">SEIT 2008 · BERLIN</span>
-          </div>
           <h1 className="page-masthead__title">DAS MUSEUM</h1>
           <p className="page-masthead__lead">
             Wenn der Projektor rattert und die Sehmaschine zum Leben erwacht, dann kann Kintopp vom
@@ -32,10 +28,7 @@ export function MuseumPage() {
       <section className="surface-ivory editorial-section">
         <div className="container two-col-editorial">
           <div>
-            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-              ÜBER UNS · ENTSTEHUNG
-            </span>
-            <h2 className="display-title" style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1rem' }}>
+            <h2 className="display-title" style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}>
               VOM KELLERARCHIV ZUM KULTURVEREIN
             </h2>
             <div style={{ width: '90px', marginBottom: '1.5rem' }}>
@@ -77,12 +70,9 @@ export function MuseumPage() {
 
       <section className="surface-dark film-grain editorial-section">
         <div className="container">
-          <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-            AKTUELLER AUSBAU · PROJEKTE
-          </span>
           <h2
             className="display-title"
-            style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 2rem' }}
+            style={{ fontSize: 'var(--text-2xl)', margin: '0 0 2rem' }}
           >
             EIN MUSEUM IN PERMANENTER ENTWICKLUNG
           </h2>

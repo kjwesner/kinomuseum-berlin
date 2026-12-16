@@ -17,12 +17,6 @@ export function VereinPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">
-              {VEREIN_INFO.legal.nonProfitStatus} · {VEREIN_INFO.legal.registerNumber}
-            </span>
-          </div>
           <h1 className="page-masthead__title">DER VEREIN</h1>
           <p className="page-masthead__lead">
             Mitgliedschaft, Satzungszweck, ehrenamtliche Mitwirkung und Spendenmöglichkeiten zur
@@ -35,12 +29,9 @@ export function VereinPage() {
       <section className="surface-ivory editorial-section">
         <div className="container two-col-editorial">
           <div>
-            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-              SATZUNG &amp; AUFGABE (§ 2)
-            </span>
             <h2
               className="display-title"
-              style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1rem' }}
+              style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
               ZIELSETZUNG DES VEREINS
             </h2>
@@ -128,12 +119,9 @@ export function VereinPage() {
       {/* 8 Vorteile der Mitgliedschaft */}
       <section className="surface-dark film-grain editorial-section">
         <div className="container">
-          <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-            MITGLIED WERDEN · {VEREIN_INFO.bank.annualFee}
-          </span>
           <h2
             className="display-title"
-            style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 2rem' }}
+            style={{ fontSize: 'var(--text-2xl)', margin: '0 0 2rem' }}
           >
             VORZÜGE EINER MITGLIEDSCHAFT
           </h2>
@@ -153,12 +141,9 @@ export function VereinPage() {
       <section className="surface-ivory editorial-section">
         <div className="container two-col-editorial">
           <div>
-            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-              FREIWILLIGE &amp; PRAKTIKA
-            </span>
             <h2
               className="display-title"
-              style={{ fontSize: 'var(--text-2xl)', margin: '0.4rem 0 1rem' }}
+              style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
               EHRENAMTLICHE MITARBEIT
             </h2>
@@ -182,12 +167,9 @@ export function VereinPage() {
           </div>
 
           <div className="ticket-box">
-            <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-              SPENDENKONTO
-            </span>
             <h3
               className="display-title"
-              style={{ fontSize: 'var(--text-xl)', margin: '0.4rem 0 0.85rem' }}
+              style={{ fontSize: 'var(--text-xl)', margin: '0 0 0.85rem' }}
             >
               KINOMUSEUM &amp; CINÉMATHÈQUE UNTERSTÜTZEN
             </h3>

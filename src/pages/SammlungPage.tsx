@@ -32,10 +32,6 @@ export function SammlungPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <div className="page-masthead__eyebrow">
-            <span className="page-masthead__eyebrow-rule" aria-hidden="true" />
-            <span className="archive-code">HISTORISCHES FILMARCHIV · 1892–HEUTE</span>
-          </div>
           <h1 className="page-masthead__title">DIE SAMMLUNG</h1>
           <p className="page-masthead__lead">
             Dokumentierte Sammlungsschwerpunkte des Kinomuseum Berlin e. V.: analoge und digitale

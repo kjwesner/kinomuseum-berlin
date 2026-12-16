@@ -235,9 +235,6 @@ export function HomePage() {
             <div className="container">
               <div className="pillars-header">
                 <div>
-                  <p className="cond-label" style={{ color: 'var(--kmb-red)', margin: '0 0 0.65rem' }}>
-                    <EditableText path="home.pillars.eyebrow" value={home.pillars.eyebrow} />
-                  </p>
                   <h2
                     id="pillars-heading"
                     className="display-title"
@@ -302,16 +299,10 @@ export function HomePage() {
               <div className="container">
                 <div className="collection-preview__top">
                   <div>
-                    <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                      <EditableText
-                        path="home.collectionSection.eyebrow"
-                        value={home.collectionSection.eyebrow}
-                      />
-                    </span>
                     <h2
                       id="collection-heading"
                       className="display-title"
-                      style={{ fontSize: 'var(--text-3xl)', marginTop: '0.35rem' }}
+                      style={{ fontSize: 'var(--text-3xl)' }}
                     >
                       <EditableText
                         path="home.collectionSection.heading"
@@ -395,13 +386,10 @@ export function HomePage() {
             <div className="container">
               <div className="program-preview__header">
                 <div>
-                  <span className="archive-code" style={{ color: 'var(--kmb-paper-gray)' }}>
-                    <EditableText path="home.programSection.eyebrow" value={home.programSection.eyebrow} />
-                  </span>
                   <h2
                     id="program-heading"
                     className="display-title"
-                    style={{ fontSize: 'var(--text-3xl)', marginTop: '0.35rem' }}
+                    style={{ fontSize: 'var(--text-3xl)' }}
                   >
                     <EditableText path="home.programSection.heading" value={home.programSection.heading} />
                   </h2>
@@ -467,13 +455,10 @@ export function HomePage() {
             <div className="container">
               <div className="visit-support__grid">
                 <div className="ticket-box">
-                  <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                    {home.visitSection.eyebrow}
-                  </span>
                   <h2
                     id="visit-heading"
                     className="display-title"
-                    style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1.25rem' }}
+                    style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1.25rem' }}
                   >
                     <EditableText path="home.visitSection.heading" value={home.visitSection.heading} />
                   </h2>
@@ -524,15 +509,9 @@ export function HomePage() {
 
                 <div className="support-panel">
                   <div>
-                    <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                      <EditableText
-                        path="home.visitSection.supportEyebrow"
-                        value={home.visitSection.supportEyebrow}
-                      />
-                    </span>
                     <h2
                       className="display-title"
-                      style={{ fontSize: 'var(--text-2xl)', margin: '0.45rem 0 1rem' }}
+                      style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
                     >
                       <EditableText
                         path="home.visitSection.supportHeading"
