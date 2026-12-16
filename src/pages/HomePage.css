@@ -29,27 +29,31 @@
   position: absolute;
   top: 2%;
   right: -2%;
-  width: min(64vw, 900px);
+  width: min(64vw, 920px);
   height: 104%;
   object-fit: cover;
   object-position: 54% 26%;
   transform: scaleX(-1);
-  filter: grayscale(1) contrast(1.42) brightness(0.76);
-  opacity: 0.92;
+  filter: grayscale(1) contrast(1.38) brightness(0.78);
+  opacity: 0.94;
+  /* Achtung: transform: scaleX(-1) spiegelt auch die Maske!
+     Deshalb "to left", damit links (visuell) butterweich auf transparent ausgeblendet wird. */
   -webkit-mask-image: linear-gradient(
-    to right,
+    to left,
     transparent 0%,
-    rgba(0, 0, 0, 0.08) 14%,
-    rgba(0, 0, 0, 0.55) 36%,
-    #000 62%,
+    rgba(0, 0, 0, 0.06) 12%,
+    rgba(0, 0, 0, 0.35) 28%,
+    rgba(0, 0, 0, 0.78) 48%,
+    #000 70%,
     #000 100%
   );
   mask-image: linear-gradient(
-    to right,
+    to left,
     transparent 0%,
-    rgba(0, 0, 0, 0.08) 14%,
-    rgba(0, 0, 0, 0.55) 36%,
-    #000 62%,
+    rgba(0, 0, 0, 0.06) 12%,
+    rgba(0, 0, 0, 0.35) 28%,
+    rgba(0, 0, 0, 0.78) 48%,
+    #000 70%,
     #000 100%
   );
 }
@@ -75,7 +79,7 @@
   transform-origin: 96% 52%;
 }
 
-/* Abdunkelung links für maximale Typografie-Lesbarkeit */
+/* Abdunkelung links für nahtlosen Übergang in Tiefschwarz */
 .hero__vignette {
   position: absolute;
   inset: 0;
@@ -83,10 +87,11 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(17, 17, 17, 0.94) 0%,
-    rgba(17, 17, 17, 0.72) 44%,
-    rgba(17, 17, 17, 0.18) 76%,
-    rgba(17, 17, 17, 0.42) 100%
+    var(--kmb-black) 0%,
+    var(--kmb-black) 34%,
+    rgba(17, 17, 17, 0.78) 48%,
+    rgba(17, 17, 17, 0.25) 68%,
+    rgba(17, 17, 17, 0.12) 100%
   );
 }
 
