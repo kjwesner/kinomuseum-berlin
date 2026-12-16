@@ -343,14 +343,34 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     return createDefaultSiteContent();
   });
 
+  const isIframePreview =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('studioPreview') === '1';
+
   const historyRef = useRef<SiteContent[]>([]);
   const futureRef = useRef<SiteContent[]>([]);
   const [historyVersion, setHistoryVersion] = useState(0);
   const [isDirty, setIsDirty] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastPublishedAt, setLastPublishedAt] = useState<string | null>(null);
-  const [studioEditMode, setStudioEditMode] = useState(false);
+  const [studioEditMode, setStudioEditMode] = useState(isIframePreview);
   const [studioSelectedBlock, setStudioSelectedBlock] = useState<string | null>(null);
+
+  // Live-Sync wenn diese Seite im Studio-Iframe (?studioPreview=1) läuft
+  useEffect(() => {
+    if (!isIframePreview) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === 'KMB_STUDIO_CONTENT' && event.data.content) {
+        setContent(mergeWithDefaults(event.data.content));
+      } else if (event.data?.type === 'KMB_STUDIO_HIGHLIGHT') {
+        setStudioSelectedBlock(event.data.blockId ?? null);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    window.parent?.postMessage({ type: 'KMB_STUDIO_READY' }, window.location.origin);
+    return () => window.removeEventListener('message', onMessage);
+  }, [isIframePreview]);
 
   // Apply live CSS theme tokens whenever theme changes
   useEffect(() => {
@@ -508,9 +528,18 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     [content],
   );
 
-  const selectStudioBlock = useCallback((blockId: string | null) => {
-    setStudioSelectedBlock(blockId);
-  }, []);
+  const selectStudioBlock = useCallback(
+    (blockId: string | null) => {
+      setStudioSelectedBlock(blockId);
+      if (isIframePreview) {
+        window.parent?.postMessage(
+          { type: 'KMB_STUDIO_SELECT', blockId },
+          window.location.origin,
+        );
+      }
+    },
+    [isIframePreview],
+  );
 
   const value = useMemo<SiteContentContextValue>(
     () => ({

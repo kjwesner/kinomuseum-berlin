@@ -35,17 +35,6 @@ import {
   type HomeSectionId,
   type SiteContent,
 } from '../context/SiteContentContext';
-import { SiteHeader } from '../components/SiteHeader';
-import { SiteFooter } from '../components/SiteFooter';
-import { HomePage } from './HomePage';
-import { MuseumPage } from './MuseumPage';
-import { SammlungPage } from './SammlungPage';
-import { AusstellungPage } from './AusstellungPage';
-import { VeranstaltungenPage } from './VeranstaltungenPage';
-import { KinogeschichtePage } from './KinogeschichtePage';
-import { VereinPage } from './VereinPage';
-import { BesuchPage } from './BesuchPage';
-import { DatenschutzPage, ImpressumPage } from './LegalPages';
 import './AdminDashboardPage.css';
 
 type PreviewPageId =
@@ -59,6 +48,19 @@ type PreviewPageId =
   | 'besuch'
   | 'impressum'
   | 'datenschutz';
+
+const PREVIEW_PATHS: Record<PreviewPageId, string> = {
+  home: '/',
+  museum: '/museum',
+  sammlung: '/sammlung',
+  ausstellung: '/ausstellung',
+  veranstaltungen: '/veranstaltungen',
+  kinogeschichte: '/kinogeschichte',
+  verein: '/verein',
+  besuch: '/besuch',
+  impressum: '/impressum',
+  datenschutz: '/datenschutz',
+};
 
 type InspectorTab =
   | 'home'
@@ -144,6 +146,43 @@ export function AdminDashboardPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const importInputRef = useRef<HTMLInputElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const pushContentToIframe = () => {
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: 'KMB_STUDIO_CONTENT', content },
+      window.location.origin,
+    );
+  };
+
+  // Synchronisiere Live-Änderungen sofort ins Vorschau-Iframe
+  useEffect(() => {
+    if (!token) return;
+    pushContentToIframe();
+  }, [content, token]);
+
+  // Empfange Klick-Auswahl & Ready-Signal aus dem Vorschau-Iframe
+  useEffect(() => {
+    if (!token) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === 'KMB_STUDIO_READY') {
+        pushContentToIframe();
+      } else if (event.data?.type === 'KMB_STUDIO_SELECT' && event.data.blockId) {
+        selectStudioBlock(event.data.blockId);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [token, content, selectStudioBlock]);
+
+  // Markiere ausgewählten Abschnitt auch im Iframe
+  useEffect(() => {
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: 'KMB_STUDIO_HIGHLIGHT', blockId: activeHomeSection },
+      window.location.origin,
+    );
+  }, [activeHomeSection]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -392,34 +431,6 @@ export function AdminDashboardPage() {
       </div>
     );
   }
-
-  /* =========================================================================
-     LIVE PREVIEW RENDERER
-     ========================================================================= */
-  const renderPreviewPage = () => {
-    switch (previewPage) {
-      case 'home':
-        return <HomePage />;
-      case 'museum':
-        return <MuseumPage />;
-      case 'sammlung':
-        return <SammlungPage />;
-      case 'ausstellung':
-        return <AusstellungPage />;
-      case 'veranstaltungen':
-        return <VeranstaltungenPage />;
-      case 'kinogeschichte':
-        return <KinogeschichtePage />;
-      case 'verein':
-        return <VereinPage />;
-      case 'besuch':
-        return <BesuchPage />;
-      case 'impressum':
-        return <ImpressumPage />;
-      case 'datenschutz':
-        return <DatenschutzPage />;
-    }
-  };
 
   /* =========================================================================
      STUDIO WORKSPACE
@@ -1766,12 +1777,27 @@ export function AdminDashboardPage() {
           </div>
         </aside>
 
-        {/* Live Interactive Website Canvas */}
+        {/* Live Interactive Website Canvas (echtes Iframe für reale @media-Breakpoints) */}
         <section className="studio-canvas-area" aria-label="Live-Vorschau der Website">
-          <div className={`studio-canvas-frame studio-canvas-frame--${viewport}`}>
-            <SiteHeader />
-            <main>{renderPreviewPage()}</main>
-            <SiteFooter />
+          <div className={`studio-canvas-shell studio-canvas-shell--${viewport}`}>
+            <div className="studio-canvas-meta">
+              <span>
+                {viewport === 'desktop'
+                  ? 'Desktop (100 %)'
+                  : viewport === 'tablet'
+                    ? 'Tablet (768 × 1024 px)'
+                    : 'Smartphone (390 × 844 px)'}
+              </span>
+              <span>{PREVIEW_PATHS[previewPage]}</span>
+            </div>
+            <iframe
+              ref={iframeRef}
+              key={previewPage}
+              src={`${PREVIEW_PATHS[previewPage]}?studioPreview=1`}
+              title="Live-Vorschau Kinomuseum Berlin"
+              className={`studio-canvas-iframe studio-canvas-iframe--${viewport}`}
+              onLoad={pushContentToIframe}
+            />
           </div>
         </section>
       </div>
