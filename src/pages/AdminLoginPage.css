@@ -1,0 +1,253 @@
+/* ==========================================================================
+   /admin — Login-Seite (Google Login & E-Mail + 6-stelliger PIN)
+   ========================================================================== */
+
+.admin-auth-page {
+  min-height: 100vh;
+  background-color: #111111;
+  color: #f0ede4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.admin-auth-card {
+  width: 100%;
+  max-width: 460px;
+  border: 1.5px solid rgba(240, 237, 228, 0.24);
+  background-color: #161616;
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.admin-auth-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.admin-auth-card__logo {
+  height: 46px;
+  width: auto;
+  filter: invert(1) hue-rotate(180deg) contrast(1.12);
+  mix-blend-mode: lighten;
+}
+
+.admin-auth-card__back {
+  font-family: var(--font-cond);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b8b4ab;
+}
+
+.admin-auth-card__back:hover {
+  color: #f0ede4;
+}
+
+.admin-auth-card__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a32328;
+  margin: 0 0 0.35rem;
+}
+
+.admin-auth-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.65rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.6rem;
+}
+
+.admin-auth-card__desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #b8b4ab;
+  margin: 0 0 1.6rem;
+}
+
+/* Google Sign-In Button */
+.admin-google-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.admin-google-btn {
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background-color: #ffffff;
+  color: #111111;
+  border: 1.5px solid #ffffff;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.admin-google-btn:hover {
+  background-color: #f0ede4;
+}
+
+/* Divider ODER */
+.admin-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-block: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: #b8b4ab;
+  text-transform: uppercase;
+}
+
+.admin-divider::before,
+.admin-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: rgba(240, 237, 228, 0.18);
+}
+
+/* Form Fields */
+.admin-auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-auth-label {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f0ede4;
+  margin-bottom: 0.4rem;
+}
+
+.admin-auth-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.85rem;
+  background-color: #101010;
+  border: 1.5px solid rgba(240, 237, 228, 0.28);
+  color: #ffffff;
+  font-size: 0.96rem;
+}
+
+.admin-auth-input:focus {
+  border-color: #a32328;
+  outline: none;
+}
+
+.admin-auth-submit {
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background-color: #a32328;
+  color: #ffffff;
+  border: 1.5px solid #a32328;
+  font-family: var(--font-cond);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.admin-auth-submit:hover:not(:disabled) {
+  background-color: #bd2a30;
+}
+
+.admin-auth-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* 6-stellige PIN-Kästchen */
+.pin-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  margin-block: 0.25rem 0.5rem;
+}
+
+.pin-box {
+  width: 100%;
+  height: 56px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 500;
+  background-color: #101010;
+  border: 1.5px solid rgba(240, 237, 228, 0.32);
+  color: #ffffff;
+}
+
+.pin-box:focus {
+  border-color: #a32328;
+  outline: none;
+}
+
+.admin-auth-hint {
+  font-size: 0.82rem;
+  color: #b8b4ab;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.admin-auth-alert {
+  border-left: 3px solid #a32328;
+  background-color: rgba(163, 35, 40, 0.16);
+  padding: 0.75rem 0.95rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #f0ede4;
+  margin-bottom: 1.1rem;
+}
+
+.admin-auth-alert--ok {
+  border-left-color: #2f855a;
+  background-color: rgba(47, 133, 90, 0.18);
+}
+
+.admin-auth-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.admin-text-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #b8b4ab;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.admin-text-btn:hover {
+  color: #f0ede4;
+}
+
+.admin-fallback-section {
+  margin-top: 1.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(240, 237, 228, 0.14);
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUp,
@@ -134,10 +135,8 @@ export function AdminDashboardPage() {
     selectStudioBlock,
   } = useSiteContent();
 
+  const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(() => getStoredAdminToken());
-  const [passwordInput, setPasswordInput] = useState('');
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [loggingIn, setLoggingIn] = useState(false);
 
   const [previewPage, setPreviewPage] = useState<PreviewPageId>('home');
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
@@ -145,6 +144,10 @@ export function AdminDashboardPage() {
   const [activeHomeSection, setActiveHomeSection] = useState<HomeSectionId>('hero');
   const [toast, setToast] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
+  const [adminEmailsText, setAdminEmailsText] = useState('karl.johann.wesner@gmail.com');
+  const [googleClientIdInput, setGoogleClientIdInput] = useState('');
+  const [resendApiKeyInput, setResendApiKeyInput] = useState('');
+  const [hasResendKey, setHasResendKey] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -236,39 +239,79 @@ export function AdminDashboardPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [token, undo, redo]);
 
-  const handleLogin = async (e: FormEvent) => {
+  // Lade Auth-Einstellungen (Admin-E-Mails, Google Client ID, Resend-Status)
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    async function loadSettings() {
+      try {
+        const res = await fetch(`${CMS_API_BASE}/api/admin/settings`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          adminEmails?: string[];
+          googleClientId?: string;
+          hasResendKey?: boolean;
+        };
+        if (!cancelled) {
+          if (data.adminEmails?.length) setAdminEmailsText(data.adminEmails.join('\n'));
+          setGoogleClientIdInput(data.googleClientId || '');
+          setHasResendKey(Boolean(data.hasResendKey));
+        }
+      } catch {
+        // ignore
+      }
+    }
+    loadSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  const handleSaveAuthSettings = async (e: FormEvent) => {
     e.preventDefault();
-    setLoginError(null);
-    setLoggingIn(true);
+    if (!token) return;
+    const emails = adminEmailsText
+      .split(/[\n,;]+/)
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => s.includes('@'));
+    if (emails.length === 0) {
+      showToast('Bitte mindestens eine gültige Admin-E-Mail angeben.');
+      return;
+    }
     try {
-      const res = await fetch(`${CMS_API_BASE}/api/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput }),
+      const res = await fetch(`${CMS_API_BASE}/api/admin/settings`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          adminEmails: emails,
+          googleClientId: googleClientIdInput.trim(),
+          ...(resendApiKeyInput.trim() ? { resendApiKey: resendApiKeyInput.trim() } : {}),
+        }),
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        token?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !data.token) {
-        setLoginError(data.error || 'Anmeldung fehlgeschlagen.');
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        showToast(data.error || 'Einstellungen konnten nicht gespeichert werden.');
         return;
       }
-      setStoredAdminToken(data.token);
-      setToken(data.token);
-      setPasswordInput('');
-      showToast('Willkommen im Kinomuseum Studio.');
+      if (resendApiKeyInput.trim()) {
+        setHasResendKey(true);
+        setResendApiKeyInput('');
+      }
+      showToast('Login-Einstellungen gespeichert und sofort auf /admin aktiv!');
     } catch {
-      setLoginError('Verbindung zum CMS-Server fehlgeschlagen.');
-    } finally {
-      setLoggingIn(false);
+      showToast('Netzwerkfehler beim Speichern der Login-Einstellungen.');
     }
   };
 
   const handleLogout = () => {
     setStoredAdminToken(null);
     setToken(null);
+    navigate('/admin', { replace: true });
   };
 
   const handlePublish = async () => {
@@ -391,45 +434,10 @@ export function AdminDashboardPage() {
   );
 
   /* =========================================================================
-     LOGIN GATE
+     AUTH GUARD -> /admin
      ========================================================================= */
   if (!token) {
-    return (
-      <div className="admin-login-screen">
-        <div className="admin-login-card">
-          <img
-            src="/images/logo-original.jpg"
-            alt="Kinomuseum Berlin e. V."
-            className="admin-login-card__logo"
-          />
-          <h1 className="admin-login-card__title">WEBSITE-STUDIO</h1>
-          <p className="admin-login-card__sub">
-            Melde dich an, um Texte, Bilder, Farben, Ausstellungen, Sammlung und Veranstaltungen
-            live zu bearbeiten und direkt auf kinomuseumberlin.de zu veröffentlichen.
-          </p>
-
-          {loginError && <div className="admin-login-error">{loginError}</div>}
-
-          <form onSubmit={handleLogin} className="studio-card" style={{ border: 0, padding: 0, background: 'transparent' }}>
-            <div className="studio-field">
-              <label htmlFor="admin-pass">Admin-Passwort</label>
-              <input
-                id="admin-pass"
-                type="password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Passwort eingeben…"
-                autoFocus
-                required
-              />
-            </div>
-            <button type="submit" className="studio-publish-btn" style={{ justifyContent: 'center', height: '44px' }} disabled={loggingIn}>
-              {loggingIn ? 'Prüfe…' : 'Ins Studio einloggen'}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
+    return <Navigate to="/admin" replace />;
   }
 
   /* =========================================================================
@@ -1723,6 +1731,42 @@ export function AdminDashboardPage() {
             {/* TAB 9: SYSTEM & BACKUP */}
             {activeTab === 'system' && (
               <>
+                <form className="studio-card" onSubmit={handleSaveAuthSettings}>
+                  <h3 className="studio-card__title">Login &amp; Zugang (/admin)</h3>
+                  <div className="studio-field">
+                    <label>Freigeschaltete Admin-E-Mails (eine pro Zeile)</label>
+                    <textarea
+                      value={adminEmailsText}
+                      onChange={(e) => setAdminEmailsText(e.target.value)}
+                      placeholder="karl.johann.wesner@gmail.com"
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Google OAuth Client ID (für „Weiter mit Google“)</label>
+                    <input
+                      type="text"
+                      value={googleClientIdInput}
+                      onChange={(e) => setGoogleClientIdInput(e.target.value)}
+                      placeholder="1234567890-xxxx.apps.googleusercontent.com"
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>
+                      Resend API-Key (für PINs von noreply@kinomuseumberlin.de)
+                      {hasResendKey ? ' · Aktiv ✓' : ''}
+                    </label>
+                    <input
+                      type="password"
+                      value={resendApiKeyInput}
+                      onChange={(e) => setResendApiKeyInput(e.target.value)}
+                      placeholder={hasResendKey ? '•••••••• (leer lassen zum Behalten)' : 're_xxxxxxxx…'}
+                    />
+                  </div>
+                  <button type="submit" className="studio-publish-btn" style={{ justifyContent: 'center' }}>
+                    Login-Einstellungen speichern
+                  </button>
+                </form>
+
                 <form className="studio-card" onSubmit={handlePasswordChange}>
                   <h3 className="studio-card__title">Admin-Passwort ändern</h3>
                   <div className="studio-field">

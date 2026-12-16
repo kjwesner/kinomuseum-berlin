@@ -14,6 +14,7 @@ import { VereinPage } from './pages/VereinPage';
 import { BesuchPage } from './pages/BesuchPage';
 import { DatenschutzPage, ImpressumPage } from './pages/LegalPages';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminLoginPage } from './pages/AdminLoginPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -30,9 +31,9 @@ function AppShell() {
   if (isAdmin) {
     return (
       <Routes>
+        <Route path="/admin" element={<AdminLoginPage />} />
         <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-        <Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
       </Routes>
     );
   }
