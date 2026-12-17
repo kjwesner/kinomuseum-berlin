@@ -50,6 +50,9 @@ export interface SiteContent {
       subtitleLine1: string;
       subtitleLine2: string;
       projectorImage: string;
+      announcementText?: string;
+      announcementLinkUrl?: string;
+      announcementLinkLabel?: string;
     };
     museumSpread: {
       heading: string;
@@ -144,6 +147,9 @@ export function createDefaultSiteContent(): SiteContent {
         subtitleLine1: 'Kinomuseum Berlin e. V. –',
         subtitleLine2: 'Vergangenheit bewahren. Filmkultur erleben.',
         projectorImage: '/images/ernemann-viiib.jpg',
+        announcementText: '',
+        announcementLinkUrl: '',
+        announcementLinkLabel: '',
       },
       museumSpread: {
         heading: 'DAS MUSEUM',

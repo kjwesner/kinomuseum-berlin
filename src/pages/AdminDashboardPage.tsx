@@ -670,6 +670,57 @@ export function AdminDashboardPage() {
                   <div className="studio-card">
                     <h3 className="studio-card__title">Hero-Bereich bearbeiten</h3>
                     <div className="studio-field">
+                      <label>Ankündigungsleiste über Überschrift (leer = ausgeblendet)</label>
+                      <input
+                        type="text"
+                        placeholder="z. B. 70mm-Sondervorführung am 25. Mai im ALEXA"
+                        value={content.home.hero.announcementText || ''}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              hero: { ...p.home.hero, announcementText: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Ankündigung Link-URL (optional, z. B. /veranstaltungen)</label>
+                      <input
+                        type="text"
+                        placeholder="/veranstaltungen oder https://…"
+                        value={content.home.hero.announcementLinkUrl || ''}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              hero: { ...p.home.hero, announcementLinkUrl: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Ankündigung Link-Text (optional)</label>
+                      <input
+                        type="text"
+                        placeholder="z. B. Mehr erfahren"
+                        value={content.home.hero.announcementLinkLabel || ''}
+                        onChange={(e) =>
+                          updateContent((p) => ({
+                            ...p,
+                            home: {
+                              ...p.home,
+                              hero: { ...p.home.hero, announcementLinkLabel: e.target.value },
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
                       <label>Überschrift Zeile 1</label>
                       <input
                         type="text"
