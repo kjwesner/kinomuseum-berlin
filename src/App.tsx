@@ -9,6 +9,7 @@ import { SammlungPage } from './pages/SammlungPage';
 import { SammlungDetailPage } from './pages/SammlungDetailPage';
 import { AusstellungPage } from './pages/AusstellungPage';
 import { VeranstaltungenPage } from './pages/VeranstaltungenPage';
+import { VeranstaltungDetailPage } from './pages/VeranstaltungDetailPage';
 import { KinogeschichtePage } from './pages/KinogeschichtePage';
 import { VereinPage } from './pages/VereinPage';
 import { BesuchPage } from './pages/BesuchPage';
@@ -52,6 +53,9 @@ function AppShell() {
           <Route path="/sammlung/:id" element={<SammlungDetailPage />} />
           <Route path="/ausstellung" element={<AusstellungPage />} />
           <Route path="/veranstaltungen" element={<VeranstaltungenPage />} />
+          <Route path="/veranstaltungen/:id" element={<VeranstaltungDetailPage />} />
+          <Route path="/events" element={<VeranstaltungenPage />} />
+          <Route path="/events/:id" element={<VeranstaltungDetailPage />} />
           <Route path="/kinogeschichte" element={<KinogeschichtePage />} />
           <Route path="/verein" element={<VereinPage />} />
           <Route path="/besuch" element={<BesuchPage />} />

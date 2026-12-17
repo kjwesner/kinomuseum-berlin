@@ -290,7 +290,10 @@ export interface ChronicleEvent {
   city: string;
   category: '70mm-Festival' | 'Ausstellung' | 'Workshop' | 'Vorführung' | 'Kooperation';
   description?: string;
+  details?: string;
+  admission?: string;
   image?: string;
+  imageCaption?: string;
   linkUrl?: string;
   linkLabel?: string;
 }

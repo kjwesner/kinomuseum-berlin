@@ -464,7 +464,14 @@ export function HomePage() {
                       )}
                     </div>
                     <div>
-                      <h3 className="program-row__title">{ev.title}</h3>
+                      <h3 className="program-row__title">
+                        <Link
+                          to={`/veranstaltungen/${ev.id}`}
+                          style={{ color: 'inherit', textDecoration: 'none' }}
+                        >
+                          {ev.title}
+                        </Link>
+                      </h3>
                       <span className="program-row__venue">
                         {ev.location}
                         {ev.city && ev.city.trim() ? ` · ${ev.city}` : ''}

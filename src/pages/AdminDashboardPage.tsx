@@ -143,6 +143,7 @@ export function AdminDashboardPage() {
   const [token, setToken] = useState<string | null>(() => getStoredAdminToken());
 
   const [previewPage, setPreviewPage] = useState<PreviewPageId>('home');
+  const [customPreviewPath, setCustomPreviewPath] = useState<string | null>(null);
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeTab, setActiveTab] = useState<InspectorTab>('home');
   const [activeHomeSection, setActiveHomeSection] = useState<HomeSectionId>('hero');
@@ -447,7 +448,10 @@ export function AdminDashboardPage() {
             className="studio-select"
             aria-label="Seite für Vorschau wählen"
             value={previewPage}
-            onChange={(e) => setPreviewPage(e.target.value as PreviewPageId)}
+            onChange={(e) => {
+              setCustomPreviewPath(null);
+              setPreviewPage(e.target.value as PreviewPageId);
+            }}
           >
             <option value="home">Seite: Startseite (/)</option>
             <option value="museum">Seite: Das Museum (/museum)</option>
@@ -562,6 +566,7 @@ export function AdminDashboardPage() {
               className={`studio-rail__btn ${activeTab === id ? 'studio-rail__btn--active' : ''}`}
               style={{ position: 'relative' }}
               onClick={() => {
+                setCustomPreviewPath(null);
                 setActiveTab(id);
                 if (id === 'home') setPreviewPage('home');
                 if (id === 'sammlung') setPreviewPage('sammlung');
@@ -1373,7 +1378,11 @@ export function AdminDashboardPage() {
                           location: 'ALEXA Shopping Center, 2. OG',
                           city: 'Berlin',
                           category: 'Vorführung',
-                          description: 'Beschreibung der Veranstaltung.',
+                          description: 'Kurzbeschreibung der Veranstaltung.',
+                          details: '',
+                          admission: '',
+                          image: '',
+                          imageCaption: '',
                           linkUrl: '',
                           linkLabel: '',
                         },
@@ -1393,18 +1402,31 @@ export function AdminDashboardPage() {
                         {ev.dateLabel}
                         {ev.timeLabel?.trim() ? ` · ${ev.timeLabel.trim()}` : ''}
                       </h3>
-                      <button
-                        type="button"
-                        className="studio-mini-btn studio-mini-btn--danger"
-                        onClick={() =>
-                          updateContent((p) => ({
-                            ...p,
-                            chronicleEvents: p.chronicleEvents.filter((_, i) => i !== idx),
-                          }))
-                        }
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <button
+                          type="button"
+                          className="studio-mini-btn"
+                          title="Event-Unterseite in der Vorschau öffnen"
+                          onClick={() => {
+                            setPreviewPage('veranstaltungen');
+                            setCustomPreviewPath(`/veranstaltungen/${ev.id}`);
+                          }}
+                        >
+                          <ExternalLink size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-mini-btn studio-mini-btn--danger"
+                          onClick={() =>
+                            updateContent((p) => ({
+                              ...p,
+                              chronicleEvents: p.chronicleEvents.filter((_, i) => i !== idx),
+                            }))
+                          }
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
                     </div>
                     <div className="studio-field">
                       <label>Titel</label>
@@ -1502,7 +1524,7 @@ export function AdminDashboardPage() {
                       </select>
                     </div>
                     <div className="studio-field">
-                      <label>Beschreibung</label>
+                      <label>Kurzbeschreibung (Übersicht &amp; Unterseite)</label>
                       <textarea
                         value={ev.description || ''}
                         onChange={(e) =>
@@ -1514,6 +1536,75 @@ export function AdminDashboardPage() {
                         }
                       />
                     </div>
+                    <div className="studio-field">
+                      <label>Ausführliche Infos (Event-Unterseite)</label>
+                      <textarea
+                        placeholder="Weitere Informationen, Programm, Ablauf, Gäste… (Leerzeile = neuer Absatz)"
+                        value={ev.details || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], details: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Eintritt / Hinweis (optional)</label>
+                      <input
+                        type="text"
+                        placeholder="z. B. Eintritt frei oder 12 € / 8 € ermäßigt"
+                        value={ev.admission || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], admission: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Bild / Plakat (Event-Unterseite)</label>
+                      <select
+                        value={ev.image || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], image: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      >
+                        <option value="">Kein Bild (typografische Datums-Kachel)</option>
+                        {ev.image && !content.mediaLibrary.some((m) => m.url === ev.image) && (
+                          <option value={ev.image}>Aktuelles Bild ({ev.image.slice(0, 32)})</option>
+                        )}
+                        {content.mediaLibrary.map((m, i) => (
+                          <option key={i} value={m.url}>
+                            {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {ev.image && (
+                      <div className="studio-field">
+                        <label>Bildunterschrift (optional)</label>
+                        <input
+                          type="text"
+                          placeholder="z. B. Foto: Kinomuseum Berlin e. V."
+                          value={ev.imageCaption || ''}
+                          onChange={(e) =>
+                            updateContent((p) => {
+                              const next = [...p.chronicleEvents];
+                              next[idx] = { ...next[idx], imageCaption: e.target.value };
+                              return { ...p, chronicleEvents: next };
+                            })
+                          }
+                        />
+                      </div>
+                    )}
                     <div className="studio-field">
                       <label>Link-URL (optional, z. B. Tickets / Infos)</label>
                       <input
@@ -2059,12 +2150,12 @@ export function AdminDashboardPage() {
                     : 'Smartphone (390 × 844 px)'}{' '}
                 · Direkt auf Texte klicken zum Bearbeiten
               </span>
-              <span>{PREVIEW_PATHS[previewPage]}</span>
+              <span>{customPreviewPath || PREVIEW_PATHS[previewPage]}</span>
             </div>
             <iframe
               ref={iframeRef}
-              key={previewPage}
-              src={`${PREVIEW_PATHS[previewPage]}?studioPreview=1`}
+              key={customPreviewPath || previewPage}
+              src={`${customPreviewPath || PREVIEW_PATHS[previewPage]}?studioPreview=1`}
               title="Live-Vorschau Kinomuseum Berlin"
               className={`studio-canvas-iframe studio-canvas-iframe--${viewport}`}
               onLoad={pushContentToIframe}

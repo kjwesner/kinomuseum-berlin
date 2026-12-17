@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { type ChronicleEvent } from '../data/museumData';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableText } from '../components/EditableText';
@@ -126,10 +127,15 @@ export function VeranstaltungenPage() {
 
                   <div>
                     <h3 className="chronicle-item__title">
-                      <EditableText
-                        path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.title`}
-                        value={ev.title}
-                      />
+                      <Link
+                        to={`/veranstaltungen/${ev.id}`}
+                        style={{ color: 'inherit', textDecoration: 'none' }}
+                      >
+                        <EditableText
+                          path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.title`}
+                          value={ev.title}
+                        />
+                      </Link>
                     </h3>
                     <div className="archive-code" style={{ color: 'var(--kmb-red)' }}>
                       <EditableText
@@ -155,20 +161,28 @@ export function VeranstaltungenPage() {
                         className="chronicle-item__desc"
                       />
                     )}
-                    {ev.linkUrl && ev.linkUrl.trim() && (
-                      <div style={{ marginTop: '1rem' }}>
+                    <div style={{ marginTop: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+                      <Link
+                        to={`/veranstaltungen/${ev.id}`}
+                        className="kmb-btn kmb-btn--dark"
+                        style={{ padding: '0.5rem 1.05rem', fontSize: '0.82rem' }}
+                      >
+                        <span>Details &amp; Infos</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                      {ev.linkUrl && ev.linkUrl.trim() && (
                         <a
                           href={ev.linkUrl.trim()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="kmb-btn kmb-btn--dark"
-                          style={{ padding: '0.55rem 1.1rem', fontSize: '0.84rem' }}
+                          className="kmb-btn kmb-btn--red"
+                          style={{ padding: '0.5rem 1.05rem', fontSize: '0.82rem' }}
                         >
-                          <span>{ev.linkLabel?.trim() || 'Mehr erfahren'}</span>
+                          <span>{ev.linkLabel?.trim() || 'Tickets / Link'}</span>
                           <ExternalLink size={14} aria-hidden="true" />
                         </a>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
                   <span className="exhibition-status" style={{ marginBottom: 0 }}>
