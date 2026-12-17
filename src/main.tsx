@@ -18,7 +18,7 @@ import './styles/editorial.css';
 
 import App from './App';
 
-document.documentElement.dataset.kmbBuild = '2026-12-17-2';
+document.documentElement.dataset.kmbBuild = '2026-12-17-3';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
