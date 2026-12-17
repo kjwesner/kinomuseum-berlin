@@ -128,38 +128,54 @@ export function HomePage() {
 
             <div className="container">
               <div className="hero__content">
-                {home.hero.announcementText && home.hero.announcementText.trim() && (
-                  <div className="hero__announcement" role="region" aria-label="Aktuelle Ankündigung">
-                    <span className="hero__announcement-tag">AKTUELL</span>
-                    <span className="hero__announcement-text">
-                      <EditableText
-                        path="home.hero.announcementText"
-                        value={home.hero.announcementText}
-                      />
-                    </span>
-                    {home.hero.announcementLinkUrl && home.hero.announcementLinkUrl.trim() && (
-                      home.hero.announcementLinkUrl.trim().startsWith('/') ? (
-                        <Link
-                          to={home.hero.announcementLinkUrl.trim()}
-                          className="hero__announcement-link"
-                        >
-                          <span>{home.hero.announcementLinkLabel?.trim() || 'Mehr erfahren'}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                      ) : (
-                        <a
-                          href={home.hero.announcementLinkUrl.trim()}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hero__announcement-link"
-                        >
-                          <span>{home.hero.announcementLinkLabel?.trim() || 'Mehr erfahren'}</span>
-                          <ExternalLink size={13} aria-hidden="true" />
-                        </a>
-                      )
-                    )}
-                  </div>
-                )}
+                {home.hero.announcementText && home.hero.announcementText.trim() && (() => {
+                  const url = home.hero.announcementLinkUrl?.trim() || '';
+                  const isInternal = url.startsWith('/');
+                  const inner = (
+                    <>
+                      <span className="hero__announcement-tag">AKTUELL</span>
+                      <span className="hero__announcement-text">
+                        <EditableText
+                          path="home.hero.announcementText"
+                          value={home.hero.announcementText}
+                        />
+                      </span>
+                      {url && (
+                        <span className="hero__announcement-arrow" aria-hidden="true">
+                          {isInternal ? <ArrowRight size={15} /> : <ExternalLink size={14} />}
+                        </span>
+                      )}
+                    </>
+                  );
+
+                  if (url && !studioEditMode) {
+                    return isInternal ? (
+                      <Link
+                        to={url}
+                        className="hero__announcement hero__announcement--clickable"
+                        aria-label={`Aktuelle Ankündigung: ${home.hero.announcementText}`}
+                      >
+                        {inner}
+                      </Link>
+                    ) : (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hero__announcement hero__announcement--clickable"
+                        aria-label={`Aktuelle Ankündigung: ${home.hero.announcementText}`}
+                      >
+                        {inner}
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <div className="hero__announcement" role="region" aria-label="Aktuelle Ankündigung">
+                      {inner}
+                    </div>
+                  );
+                })()}
 
                 <h1 id="hero-heading" className="hero__headline">
                   <EditableText
