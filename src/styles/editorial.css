@@ -270,3 +270,130 @@
     gap: 0.25rem;
   }
 }
+
+/* ==========================================================================
+   Analog Cinema Motion & Micro-Interactions
+   ========================================================================== */
+
+/* 2px Kinorot Lese-/Filmfortschrittslinie am oberen Rand */
+.cinema-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--kmb-red);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 120;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Taktile Pfeil-Bewegung & Druckgefühl auf Museums-Buttons */
+.kmb-btn svg {
+  transition: transform 0.28s var(--ease-editorial);
+}
+
+.kmb-btn:hover svg,
+.kmb-btn:focus-visible svg {
+  transform: translateX(4px);
+}
+
+.kmb-btn:active {
+  transform: translateY(1px);
+}
+
+/* Subtiler Bild-Zoom & Kontrast-Lift bei Archiv- & Ausstellungsfotos */
+.collection-feature__media,
+.collection-mini__media,
+.archive-entry__media,
+.museum-spread__photo-frame,
+.pillars-panorama {
+  overflow: hidden;
+}
+
+.collection-feature__img,
+.collection-mini__img,
+.archive-entry__img,
+.exhibition-archive-row__img,
+.museum-spread__photo {
+  transition: transform 0.75s var(--ease-editorial), filter 0.55s var(--ease-editorial);
+}
+
+.collection-feature:hover .collection-feature__img,
+.collection-mini:hover .collection-mini__img,
+.archive-entry:hover .archive-entry__img,
+.exhibition-archive-row:hover .exhibition-archive-row__img {
+  transform: scale(1.035);
+}
+
+/* Redaktioneller Hover-Akzent auf Chronik- & Programmzeilen */
+.program-row,
+.chronicle-item {
+  position: relative;
+  transition: padding-left 0.28s var(--ease-editorial),
+    background-color 0.25s var(--ease-editorial),
+    border-color 0.25s var(--ease-editorial);
+}
+
+.program-row::before,
+.chronicle-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--kmb-red);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.28s var(--ease-editorial);
+}
+
+.program-row:hover,
+.chronicle-item:hover {
+  padding-left: 1rem;
+}
+
+.program-row:hover::before,
+.chronicle-item:hover::before {
+  transform: scaleY(1);
+}
+
+.program-row:hover {
+  background-color: rgba(240, 237, 228, 0.035);
+}
+
+.chronicle-item:hover {
+  background-color: rgba(17, 17, 17, 0.03);
+}
+
+/* Dezenter Hover auf Pillar-Karten */
+.pillar-card {
+  transition: border-color 0.3s var(--ease-editorial), transform 0.35s var(--ease-editorial);
+}
+
+.pillar-card:hover {
+  border-color: rgba(163, 35, 40, 0.65);
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-scroll-bar {
+    display: none;
+  }
+
+  .kmb-btn svg,
+  .collection-feature__img,
+  .collection-mini__img,
+  .archive-entry__img,
+  .exhibition-archive-row__img,
+  .museum-spread__photo,
+  .program-row,
+  .chronicle-item,
+  .pillar-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

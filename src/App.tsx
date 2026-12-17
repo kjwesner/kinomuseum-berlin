@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { SiteContentProvider } from './context/SiteContentContext';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
+import { PageMotionController } from './components/PageMotionController';
 import { HomePage } from './pages/HomePage';
 import { MuseumPage } from './pages/MuseumPage';
 import { SammlungPage } from './pages/SammlungPage';
@@ -41,6 +42,7 @@ function AppShell() {
 
   return (
     <>
+      <PageMotionController />
       <a href="#main-content" className="skip-link">
         Zum Hauptinhalt springen
       </a>

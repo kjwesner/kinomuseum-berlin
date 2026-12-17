@@ -33,48 +33,247 @@ export function HomePage() {
     if (prefersReduced || !rootRef.current || studioEditMode) return;
 
     const ctx = gsap.context(() => {
+      // 1. Hero-Choreografie (analoges Kino-Opening)
+      if (rootRef.current?.querySelector('.hero__announcement')) {
+        gsap.from('.hero__announcement', {
+          y: -12,
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        });
+      }
+
       gsap.from('.hero__headline-line', {
-        y: 26,
+        y: 34,
         opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
+        duration: 0.9,
+        stagger: 0.13,
         ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
 
       gsap.from('.hero__stroke-wrap', {
         scaleX: 0,
         transformOrigin: 'left center',
-        duration: 0.55,
-        delay: 0.12,
+        duration: 0.65,
+        delay: 0.16,
         ease: 'power2.out',
       });
 
       gsap.from('.hero__subtitle', {
-        y: 12,
+        y: 16,
         opacity: 0,
-        duration: 0.6,
-        delay: 0.18,
+        duration: 0.7,
+        delay: 0.24,
         ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.hero__projector-img', {
+        scale: 1.07,
+        opacity: 0.72,
+        duration: 1.35,
+        ease: 'power2.out',
+        clearProps: 'opacity',
       });
 
       gsap.to('.hero__light-beam', {
-        opacity: 0.72,
-        duration: 3.4,
+        opacity: 0.68,
+        rotation: 1.4,
+        duration: 3.6,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
       });
 
+      gsap.to('.hero__scroll-cue', {
+        y: 6,
+        duration: 1.4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 2. Abschnitt „Das Museum“ – Blenden-Reveal & Druckflächen-Parallax
+      if (rootRef.current?.querySelector('.museum-spread')) {
+        gsap.from('.museum-spread__photo-frame', {
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.95,
+          ease: 'power3.out',
+          clearProps: 'clipPath',
+          scrollTrigger: {
+            trigger: '.museum-spread',
+            start: 'top 78%',
+            once: true,
+          },
+        });
+
+        gsap.from('.museum-spread__photo', {
+          scale: 1.09,
+          duration: 1.15,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: '.museum-spread',
+            start: 'top 78%',
+            once: true,
+          },
+        });
+
+        gsap.from('.museum-spread__red-block', {
+          x: -24,
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.museum-spread',
+            start: 'top 80%',
+            once: true,
+          },
+        });
+
+        gsap.from('.museum-spread__stroke', {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.6,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.museum-spread__text-col',
+            start: 'top 82%',
+            once: true,
+          },
+        });
+
+        gsap.from('.museum-spread__heading, .museum-spread__body, .museum-spread__text-col .kmb-btn', {
+          y: 24,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.11,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.museum-spread__text-col',
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      }
+
+      // 3. Drei Säulen („Kino zum Anfassen“)
+      if (rootRef.current?.querySelector('.pillars-section')) {
+        gsap.from('.pillar-card', {
+          y: 28,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.13,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.pillars-grid',
+            start: 'top 84%',
+            once: true,
+          },
+        });
+
+        gsap.from('.pillars-panorama', {
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.9,
+          ease: 'power3.out',
+          clearProps: 'clipPath',
+          scrollTrigger: {
+            trigger: '.pillars-panorama',
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      }
+
+      // 4. Sammlung-Vorschau
+      if (rootRef.current?.querySelector('.collection-preview')) {
+        gsap.from('.collection-feature, .collection-mini', {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.14,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.collection-asymmetric',
+            start: 'top 84%',
+            once: true,
+          },
+        });
+      }
+
+      // 5. Programm & Chronik Zeilen
+      if (rootRef.current?.querySelector('.program-list')) {
+        gsap.from('.program-row', {
+          x: -20,
+          opacity: 0,
+          duration: 0.62,
+          stagger: 0.09,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.program-list',
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      }
+
+      // 6. Besuch & Spende
+      if (rootRef.current?.querySelector('.visit-support__grid')) {
+        gsap.from('.visit-support__grid > *', {
+          y: 24,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.14,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.visit-support__grid',
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      }
+
+      // 7. Subtiler Desktop-Parallax (Projektor + Filmstreifen + Rote Druckfläche)
       const mm = gsap.matchMedia();
       mm.add('(min-width: 1101px)', () => {
+        gsap.to('.hero__projector-stage', {
+          y: 44,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        });
+
         gsap.to('.museum-spread__film-edge', {
-          y: -36,
+          y: -44,
           ease: 'none',
           scrollTrigger: {
             trigger: '.museum-spread',
             start: 'top bottom',
             end: 'bottom top',
             scrub: 0.8,
+          },
+        });
+
+        gsap.to('.museum-spread__red-block', {
+          y: -26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.museum-spread',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.9,
           },
         });
       });
