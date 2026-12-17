@@ -12,6 +12,8 @@ const DEFAULT_ADMIN_EMAILS = ["karl.johann.wesner@gmail.com"];
 const SENDER_FROM = "Kinomuseum Berlin <noreply@kinomuseumberlin.de>";
 const MAILBOX_ADDRESS = "info@kinomuseumberlin.de";
 const MAILBOX_FROM = "Kinomuseum Berlin e. V. <info@kinomuseumberlin.de>";
+const FORWARD_CC_ADDRESS = "kinomuseumberlin@gmail.com";
+const FORWARD_BCC_ADDRESS = "jakob.luis.wesner@gmail.com";
 
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -287,6 +289,70 @@ function buildBrandedReplyHtml(plainText) {
   );
 }
 
+async function forwardCopyToTeam(env, { fromName, fromAddress, subject, textBody, sourceLabel }) {
+  try {
+    const resendKey = await env.CMS_KV.get("auth_resend_api_key");
+    if (!resendKey) return false;
+    const senderDisplay = fromName ? `${fromName} <${fromAddress}>` : fromAddress;
+    const safeSender = escapeHtml(senderDisplay);
+    const safeSubject = escapeHtml(subject);
+    const safeSource = escapeHtml(sourceLabel);
+    const safeBodyHtml = escapeHtml(textBody).replace(/\n/g, "<br/>");
+
+    const html =
+      "<div style='font-family:Georgia,serif;background:#F0EDE4;color:#111111;padding:24px;max-width:620px;margin:0 auto;border:1px solid #111111'>" +
+      "<div style='background:#111111;color:#F0EDE4;padding:14px 18px;border-bottom:3px solid #A32328;margin:-24px -24px 20px'>" +
+      "<div style='font-family:Courier New,monospace;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#A32328;margin-bottom:4px'>" +
+      safeSource +
+      "</div>" +
+      "<div style='font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:#F0EDE4'>" +
+      safeSubject +
+      "</div></div>" +
+      "<p style='font-family:Courier New,monospace;font-size:12px;color:#333;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid #d5d0c5'>" +
+      "<strong>Von:</strong> " + safeSender + "<br/>" +
+      "<strong>An:</strong> " + MAILBOX_ADDRESS +
+      "</p>" +
+      "<div style='font-size:15px;line-height:1.68;color:#111111;background:#FFFFFF;padding:16px 18px;border:1px solid #d5d0c5'>" +
+      safeBodyHtml +
+      "</div>" +
+      "<p style='font-family:Arial,sans-serif;font-size:12px;color:#555;margin:18px 0 0'>" +
+      "Diese Nachricht liegt auch im Admin-Postfach unter <a href='https://kinomuseumberlin.de/admin/dashboard' style='color:#A32328'>kinomuseumberlin.de/admin/dashboard</a>. Ein Klick auf Antworten geht direkt an " +
+      escapeHtml(fromAddress) +
+      ".</p></div>";
+
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + resendKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: SENDER_FROM,
+        to: [FORWARD_CC_ADDRESS],
+        bcc: [FORWARD_BCC_ADDRESS],
+        ...(fromAddress && fromAddress.includes("@") ? { reply_to: fromAddress } : {}),
+        headers: { "X-KMB-Forwarded": "1" },
+        subject: "[info@kinomuseumberlin.de] " + subject,
+        text:
+          sourceLabel +
+          "\nVon: " +
+          senderDisplay +
+          "\nAn: " +
+          MAILBOX_ADDRESS +
+          "\nBetreff: " +
+          subject +
+          "\n\n" +
+          textBody,
+        html
+      })
+    });
+    return res.ok;
+  } catch (err) {
+    console.error("Team forward failed:", err);
+    return false;
+  }
+}
+
 export default {
   /* ========================================================================
      INBOUND EMAIL HANDLER (Cloudflare Email Routing -> D1 Mailbox)
@@ -315,6 +381,20 @@ export default {
           createdAt
         )
         .run();
+
+      // Kopie an kinomuseumberlin@gmail.com (CC/To) & jakob.luis.wesner@gmail.com (BCC)
+      const isLoop =
+        parsed.fromAddress === "noreply@kinomuseumberlin.de" ||
+        message.headers.get("x-kmb-forwarded") === "1";
+      if (!isLoop) {
+        await forwardCopyToTeam(env, {
+          fromName: parsed.fromName,
+          fromAddress: parsed.fromAddress,
+          subject: parsed.subject,
+          textBody: parsed.textBody || "(Kein Textinhalt)",
+          sourceLabel: "Neue E-Mail an info@kinomuseumberlin.de"
+        });
+      }
     } catch (err) {
       console.error("Failed to store inbound email:", err);
       message.setReject("Temporary mailbox storage error");
@@ -397,6 +477,15 @@ export default {
       )
         .bind(id, email, name, MAILBOX_ADDRESS, subject, textBody, messageId, createdAt)
         .run();
+
+      // Weiterleitung an kinomuseumberlin@gmail.com & BCC an jakob.luis.wesner@gmail.com
+      await forwardCopyToTeam(env, {
+        fromName: name,
+        fromAddress: email,
+        subject,
+        textBody: message,
+        sourceLabel: "Kontaktformular kinomuseumberlin.de/besuch"
+      });
 
       // Automatische Eingangsbestätigung von noreply@kinomuseumberlin.de an Absender
       let confirmationSent = false;
