@@ -398,7 +398,67 @@ export default {
         .bind(id, email, name, MAILBOX_ADDRESS, subject, textBody, messageId, createdAt)
         .run();
 
-      return jsonResp(req, { ok: true, id });
+      // Automatische Eingangsbestätigung von noreply@kinomuseumberlin.de an Absender
+      let confirmationSent = false;
+      try {
+        const resendKey = await env.CMS_KV.get("auth_resend_api_key");
+        if (resendKey) {
+          const safeName = escapeHtml(name);
+          const safeSubject = escapeHtml(subject);
+          const safeMsgHtml = escapeHtml(message).replace(/\n/g, "<br/>");
+          const confirmRes = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + resendKey,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              from: SENDER_FROM,
+              reply_to: MAILBOX_ADDRESS,
+              to: [email],
+              subject: "Eingangsbestätigung: " + subject,
+              text:
+                "Guten Tag " +
+                name +
+                ",\n\nvielen Dank für Ihre Nachricht an das Kinomuseum Berlin e. V. Wir haben Ihre Anfrage erhalten und melden uns schnellstmöglich bei Ihnen.\n\n" +
+                "Ihre übermittelte Nachricht:\n" +
+                "Betreff: " +
+                subject +
+                "\n\n" +
+                message +
+                "\n\n---\nKinomuseum Berlin e. V.\nAusstellung im ALEXA Shopping Center, 2. OG · Grunerstraße 20 · 10179 Berlin\nWeb: https://kinomuseumberlin.de · E-Mail: info@kinomuseumberlin.de\n\nHinweis: Dies ist eine automatisch versendete Eingangsbestätigung von noreply@kinomuseumberlin.de.",
+              html:
+                "<div style='font-family:Georgia,serif;background:#111111;color:#F0EDE4;padding:32px;max-width:560px;margin:0 auto;border:1px solid #2b2b2b'>" +
+                "<p style='font-family:sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A32328;margin:0 0 10px'>KINOMUSEUM BERLIN E. V.</p>" +
+                "<h1 style='font-family:sans-serif;font-size:22px;margin:0 0 16px;color:#F0EDE4'>Ihre Nachricht ist eingegangen</h1>" +
+                "<p style='font-size:15px;line-height:1.65;color:#F0EDE4;margin:0 0 14px'>Guten Tag " +
+                safeName +
+                ",</p>" +
+                "<p style='font-size:15px;line-height:1.65;color:#B8B4AB;margin:0 0 22px'>vielen Dank für Ihre Nachricht an das Kinomuseum Berlin e. V. Ihre Anfrage wurde erfolgreich an unser Postfach übermittelt – wir melden uns schnellstmöglich bei Ihnen.</p>" +
+                "<div style='background:#1a1a1a;border-left:3px solid #A32328;padding:14px 16px;margin:0 0 24px'>" +
+                "<p style='font-family:sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#B8B4AB;margin:0 0 8px'>Kopie Ihrer Nachricht · " +
+                safeSubject +
+                "</p>" +
+                "<div style='font-size:14px;line-height:1.6;color:#F0EDE4'>" +
+                safeMsgHtml +
+                "</div></div>" +
+                "<hr style='border:none;border-top:1px solid #2b2b2b;margin:20px 0 14px'/>" +
+                "<p style='font-family:sans-serif;font-size:12px;color:#B8B4AB;margin:0;line-height:1.55'>" +
+                "<strong style='color:#F0EDE4'>Kinomuseum Berlin e. V.</strong><br/>" +
+                "Ausstellung im ALEXA Shopping Center, 2. OG · Grunerstraße 20 · 10179 Berlin<br/>" +
+                "<a href='https://kinomuseumberlin.de' style='color:#F0EDE4'>kinomuseumberlin.de</a> · info@kinomuseumberlin.de" +
+                "</p>" +
+                "<p style='font-family:sans-serif;font-size:11px;color:#7a766e;margin:14px 0 0'>Automatische Eingangsbestätigung von noreply@kinomuseumberlin.de.</p>" +
+                "</div>"
+            })
+          });
+          confirmationSent = confirmRes.ok;
+        }
+      } catch (err) {
+        console.error("Contact confirmation email failed:", err);
+      }
+
+      return jsonResp(req, { ok: true, id, confirmationSent });
     }
 
     // 3. Public: GET /api/auth/config
