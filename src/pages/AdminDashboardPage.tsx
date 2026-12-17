@@ -14,6 +14,7 @@ import {
   Layers,
   Layout,
   LogOut,
+  Mail,
   Monitor,
   Palette,
   Plus,
@@ -36,6 +37,7 @@ import {
   type HomeSectionId,
   type SiteContent,
 } from '../context/SiteContentContext';
+import { AdminMailbox } from '../components/AdminMailbox';
 import './AdminDashboardPage.css';
 
 type PreviewPageId =
@@ -72,6 +74,7 @@ type InspectorTab =
   | 'geschichte'
   | 'verein'
   | 'medien'
+  | 'postfach'
   | 'system';
 
 const SECTION_NAMES: Record<HomeSectionId, string> = {
@@ -148,6 +151,7 @@ export function AdminDashboardPage() {
   const [googleClientIdInput, setGoogleClientIdInput] = useState('');
   const [resendApiKeyInput, setResendApiKeyInput] = useState('');
   const [hasResendKey, setHasResendKey] = useState(false);
+  const [unreadMailCount, setUnreadMailCount] = useState(0);
   const importInputRef = useRef<HTMLInputElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -263,6 +267,18 @@ export function AdminDashboardPage() {
           if (data.adminEmails?.length) setAdminEmailsText(data.adminEmails.join('\n'));
           setGoogleClientIdInput(data.googleClientId || '');
           setHasResendKey(Boolean(data.hasResendKey));
+        }
+      } catch {
+        // ignore
+      }
+      try {
+        const mailRes = await fetch(`${CMS_API_BASE}/api/admin/mail?folder=inbox`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+        if (mailRes.ok) {
+          const mailData = (await mailRes.json()) as { unreadCount?: number };
+          if (!cancelled) setUnreadMailCount(Number(mailData.unreadCount || 0));
         }
       } catch {
         // ignore
@@ -536,6 +552,7 @@ export function AdminDashboardPage() {
               ['geschichte', 'Historie', BookOpen],
               ['verein', 'Verein', Users],
               ['medien', 'Medien', ImageIcon],
+              ['postfach', 'Postfach', Mail],
               ['system', 'System', Settings],
             ] as const
           ).map(([id, label, Icon]) => (
@@ -543,6 +560,7 @@ export function AdminDashboardPage() {
               key={id}
               type="button"
               className={`studio-rail__btn ${activeTab === id ? 'studio-rail__btn--active' : ''}`}
+              style={{ position: 'relative' }}
               onClick={() => {
                 setActiveTab(id);
                 if (id === 'home') setPreviewPage('home');
@@ -555,10 +573,21 @@ export function AdminDashboardPage() {
             >
               <Icon size={19} />
               <span>{label}</span>
+              {id === 'postfach' && unreadMailCount > 0 && (
+                <span className="studio-rail__badge">{unreadMailCount}</span>
+              )}
             </button>
           ))}
         </nav>
 
+        {activeTab === 'postfach' ? (
+          <AdminMailbox
+            token={token}
+            onToast={showToast}
+            onUnreadChange={setUnreadMailCount}
+          />
+        ) : (
+          <>
         {/* Inspector Sidebar */}
         <aside className="studio-inspector">
           <div className="studio-inspector__header">
@@ -1991,6 +2020,8 @@ export function AdminDashboardPage() {
             />
           </div>
         </section>
+          </>
+        )}
       </div>
 
       {toast && (

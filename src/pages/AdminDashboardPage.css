@@ -521,3 +521,19 @@
     border-bottom: 1px solid rgba(240, 237, 228, 0.12);
   }
 }
+
+.studio-rail__badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  background: #a32328;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
