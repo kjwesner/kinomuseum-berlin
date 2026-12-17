@@ -26,10 +26,13 @@ export function EditableText({
   const { studioEditMode, patchByPath } = useSiteContent();
   const elRef = useRef<HTMLElement>(null);
   const Tag = as;
+  const mergedStyle: CSSProperties | undefined = multiline
+    ? { whiteSpace: 'pre-line', ...style }
+    : style;
 
   if (!studioEditMode) {
     return (
-      <Tag className={className || undefined} style={style}>
+      <Tag className={className || undefined} style={mergedStyle}>
         {value}
       </Tag>
     );
@@ -61,7 +64,7 @@ export function EditableText({
       spellCheck={false}
       title="Klicken zum direkten Bearbeiten"
       className={`inline-editable ${className}`.trim()}
-      style={style}
+      style={mergedStyle}
       onClick={(e) => {
         e.stopPropagation();
         // Verhindert Link-Navigation beim Bearbeiten von Button-Texten

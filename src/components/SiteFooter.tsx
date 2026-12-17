@@ -44,6 +44,17 @@ export function SiteFooter() {
                 <span>Instagram</span>
                 <ExternalLink size={15} aria-hidden="true" />
               </a>
+              {VEREIN_INFO.contact.letterboxd && VEREIN_INFO.contact.letterboxd.trim() && (
+                <a
+                  href={VEREIN_INFO.contact.letterboxd}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="kmb-btn kmb-btn--light"
+                >
+                  <span>Letterboxd</span>
+                  <ExternalLink size={15} aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
 

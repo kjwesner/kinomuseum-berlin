@@ -41,6 +41,7 @@ export const VEREIN_INFO = {
     phoneHref: 'tel:+491778531571',
     facebook: 'https://www.facebook.com/KinomuseumBerlin/',
     instagram: 'https://www.instagram.com/kinomuseumberlin/',
+    letterboxd: 'https://letterboxd.com/kinomuseumbrln/',
   },
   legal: {
     chairperson: 'Jean-Pierre Gutzeit (Vereinsvorsitzender)',

@@ -42,10 +42,6 @@ export function VeranstaltungDetailPage() {
 
   const prevEvent = idx > 0 ? events[idx - 1] : null;
   const nextEvent = idx < events.length - 1 ? events[idx + 1] : null;
-  const paragraphs = (event.details || '')
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean);
 
   return (
     <>
@@ -230,13 +226,15 @@ export function VeranstaltungDetailPage() {
               </div>
             )}
 
-            {paragraphs.length > 0 && (
-              <div style={{ display: 'grid', gap: '1rem', marginBottom: '2rem', color: 'var(--kmb-muted-on-light)' }}>
-                {paragraphs.map((para, pIdx) => (
-                  <p key={pIdx} style={{ margin: 0, lineHeight: 1.75 }}>
-                    {para}
-                  </p>
-                ))}
+            {event.details && event.details.trim() && (
+              <div style={{ marginBottom: '2rem', color: 'var(--kmb-muted-on-light)' }}>
+                <EditableText
+                  as="div"
+                  multiline
+                  path={`chronicleEvents.${idx}.details`}
+                  value={event.details}
+                  style={{ lineHeight: 1.75 }}
+                />
               </div>
             )}
 

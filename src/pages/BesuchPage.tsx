@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { CMS_API_BASE, useSiteContent } from '../context/SiteContentContext';
+import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
 export function BesuchPage() {
@@ -73,7 +74,10 @@ export function BesuchPage() {
                 className="display-title"
                 style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1.25rem' }}
               >
-                {VEREIN_INFO.exhibitionLocation.venue}
+                <EditableText
+                  path="vereinInfo.exhibitionLocation.venue"
+                  value={VEREIN_INFO.exhibitionLocation.venue}
+                />
               </h2>
 
               <dl style={{ margin: 0, display: 'grid', gap: '1.15rem' }}>
@@ -82,9 +86,25 @@ export function BesuchPage() {
                     Adresse
                   </dt>
                   <dd style={{ margin: '0.2rem 0 0' }}>
-                    {VEREIN_INFO.exhibitionLocation.venue}, {VEREIN_INFO.exhibitionLocation.floor}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.venue"
+                      value={VEREIN_INFO.exhibitionLocation.venue}
+                    />
+                    ,{' '}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.floor"
+                      value={VEREIN_INFO.exhibitionLocation.floor}
+                    />
                     <br />
-                    {VEREIN_INFO.exhibitionLocation.street}, {VEREIN_INFO.exhibitionLocation.zipCity}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.street"
+                      value={VEREIN_INFO.exhibitionLocation.street}
+                    />
+                    ,{' '}
+                    <EditableText
+                      path="vereinInfo.exhibitionLocation.zipCity"
+                      value={VEREIN_INFO.exhibitionLocation.zipCity}
+                    />
                   </dd>
                 </div>
 
@@ -93,10 +113,19 @@ export function BesuchPage() {
                     Öffnungszeiten
                   </dt>
                   <dd style={{ margin: '0.2rem 0 0' }}>
-                    <strong>{VEREIN_INFO.exhibitionLocation.hoursNote}</strong>
-                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--kmb-muted-on-light)' }}>
-                      {VEREIN_INFO.exhibitionLocation.hoursDetail}
-                    </p>
+                    <strong>
+                      <EditableText
+                        path="vereinInfo.exhibitionLocation.hoursNote"
+                        value={VEREIN_INFO.exhibitionLocation.hoursNote}
+                      />
+                    </strong>
+                    <EditableText
+                      as="p"
+                      multiline
+                      path="vereinInfo.exhibitionLocation.hoursDetail"
+                      value={VEREIN_INFO.exhibitionLocation.hoursDetail}
+                      style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--kmb-muted-on-light)' }}
+                    />
                   </dd>
                 </div>
 
@@ -105,10 +134,19 @@ export function BesuchPage() {
                     Eintritt
                   </dt>
                   <dd style={{ margin: '0.2rem 0 0' }}>
-                    <strong>{VEREIN_INFO.exhibitionLocation.admission}</strong>
-                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--kmb-muted-on-light)' }}>
-                      {VEREIN_INFO.exhibitionLocation.admissionDetail}
-                    </p>
+                    <strong>
+                      <EditableText
+                        path="vereinInfo.exhibitionLocation.admission"
+                        value={VEREIN_INFO.exhibitionLocation.admission}
+                      />
+                    </strong>
+                    <EditableText
+                      as="p"
+                      multiline
+                      path="vereinInfo.exhibitionLocation.admissionDetail"
+                      value={VEREIN_INFO.exhibitionLocation.admissionDetail}
+                      style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--kmb-muted-on-light)' }}
+                    />
                   </dd>
                 </div>
 

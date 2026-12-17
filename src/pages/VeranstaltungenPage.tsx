@@ -54,9 +54,13 @@ export function VeranstaltungenPage() {
             >
               REGELMÄSSIGES SAMSTAGSTREFFEN
             </h2>
-            <p style={{ margin: '0 0 1rem', maxWidth: '68ch' }}>
-              {VEREIN_INFO.exhibitionLocation.saturdayMeeting}
-            </p>
+            <EditableText
+              as="p"
+              multiline
+              path="vereinInfo.exhibitionLocation.saturdayMeeting"
+              value={VEREIN_INFO.exhibitionLocation.saturdayMeeting}
+              style={{ margin: '0 0 1rem', maxWidth: '68ch' }}
+            />
             <div className="ticket-box__stub">
               <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--kmb-muted-on-light)' }}>
                 <strong>Hinweis zu Einzelterminen:</strong> Derzeit sind keine neuen datierten

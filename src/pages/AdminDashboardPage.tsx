@@ -403,6 +403,17 @@ export function AdminDashboardPage() {
     });
   };
 
+  const moveChronicleEvent = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= content.chronicleEvents.length) return;
+    updateContent((prev) => {
+      const arr = [...prev.chronicleEvents];
+      const [moved] = arr.splice(index, 1);
+      arr.splice(target, 0, moved);
+      return { ...prev, chronicleEvents: arr };
+    });
+  };
+
   const toggleHomeSectionVisibility = (id: HomeSectionId) => {
     updateContent((prev) => {
       const hidden = prev.home.hiddenSections.includes(id)
@@ -1406,6 +1417,24 @@ export function AdminDashboardPage() {
                         <button
                           type="button"
                           className="studio-mini-btn"
+                          disabled={idx === 0}
+                          title="Event nach oben verschieben"
+                          onClick={() => moveChronicleEvent(idx, -1)}
+                        >
+                          <ArrowUp size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-mini-btn"
+                          disabled={idx === content.chronicleEvents.length - 1}
+                          title="Event nach unten verschieben"
+                          onClick={() => moveChronicleEvent(idx, 1)}
+                        >
+                          <ArrowDown size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-mini-btn"
                           title="Event-Unterseite in der Vorschau öffnen"
                           onClick={() => {
                             setPreviewPage('veranstaltungen');
@@ -1879,6 +1908,60 @@ export function AdminDashboardPage() {
                       }
                     />
                   </div>
+                  <div className="studio-field">
+                    <label>Samstagstreffen (Text)</label>
+                    <textarea
+                      value={content.vereinInfo.exhibitionLocation.saturdayMeeting}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              saturdayMeeting: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Öffnungszeiten-Hinweis (Besuch-Seite)</label>
+                    <textarea
+                      value={content.vereinInfo.exhibitionLocation.hoursDetail}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              hoursDetail: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Eintritt-Hinweis (Besuch-Seite)</label>
+                    <textarea
+                      value={content.vereinInfo.exhibitionLocation.admissionDetail}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              admissionDetail: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
                 </div>
 
                 <div className="studio-card">
@@ -1984,6 +2067,23 @@ export function AdminDashboardPage() {
                           vereinInfo: {
                             ...p.vereinInfo,
                             contact: { ...p.vereinInfo.contact, facebook: e.target.value },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Letterboxd URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://letterboxd.com/kinomuseumbrln/"
+                      value={content.vereinInfo.contact.letterboxd || ''}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            contact: { ...p.vereinInfo.contact, letterboxd: e.target.value },
                           },
                         }))
                       }

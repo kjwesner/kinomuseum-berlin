@@ -92,9 +92,15 @@ export function AusstellungPage() {
               className="display-title"
               style={{ fontSize: 'var(--text-2xl)', marginBottom: '1rem' }}
             >
-              {planned.title}
+              <EditableText path="exhibitions.1.title" value={planned.title} />
             </h2>
-            <p style={{ color: 'var(--kmb-paper-gray)' }}>{planned.description}</p>
+            <EditableText
+              as="p"
+              multiline
+              path="exhibitions.1.description"
+              value={planned.description}
+              style={{ color: 'var(--kmb-paper-gray)' }}
+            />
             <ul className="numbered-list" style={{ marginTop: '1.5rem' }}>
               {planned.highlights.map((h, i) => (
                 <li key={i} className="numbered-list__item">
@@ -131,7 +137,9 @@ export function AusstellungPage() {
           </h2>
 
           <div>
-            {archive.map((ex) => (
+            {archive.map((ex, i) => {
+              const exIdx = i + 2;
+              return (
               <article key={ex.id} className="exhibition-archive-row">
                 <img
                   src={ex.image}
@@ -141,20 +149,26 @@ export function AusstellungPage() {
                 />
                 <div>
                   <span className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                    {ex.period} · {ex.location}
+                    <EditableText path={`exhibitions.${exIdx}.period`} value={ex.period} /> ·{' '}
+                    <EditableText path={`exhibitions.${exIdx}.location`} value={ex.location} />
                   </span>
                   <h3
                     className="display-title"
                     style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.35rem)', margin: '0.35rem 0 0.75rem' }}
                   >
-                    {ex.title}
+                    <EditableText path={`exhibitions.${exIdx}.title`} value={ex.title} />
                   </h3>
-                  <p style={{ margin: 0, color: 'var(--kmb-muted-on-light)', maxWidth: '64ch' }}>
-                    {ex.description}
-                  </p>
+                  <EditableText
+                    as="p"
+                    multiline
+                    path={`exhibitions.${exIdx}.description`}
+                    value={ex.description}
+                    style={{ margin: 0, color: 'var(--kmb-muted-on-light)', maxWidth: '64ch' }}
+                  />
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
