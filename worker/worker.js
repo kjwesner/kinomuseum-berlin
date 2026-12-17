@@ -406,6 +406,70 @@ export default {
           const safeName = escapeHtml(name);
           const safeSubject = escapeHtml(subject);
           const safeMsgHtml = escapeHtml(message).replace(/\n/g, "<br/>");
+          const dateLabel = new Date().toLocaleString("de-DE", {
+            timeZone: "Europe/Berlin",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+          const confirmHtml =
+            "<!doctype html><html lang='de'><body style='margin:0;padding:0;background-color:#E6E2D8;'>" +
+            "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#E6E2D8;padding:28px 12px;'>" +
+            "<tr><td align='center'>" +
+            "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='max-width:600px;background-color:#F0EDE4;border:1px solid #111111;'>" +
+            /* Masthead */
+            "<tr><td style='background-color:#111111;padding:24px 32px;border-bottom:3px solid #A32328;'>" +
+            "<table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr>" +
+            "<td width='74' valign='middle' style='padding-right:16px;'>" +
+            "<img src='https://kinomuseumberlin.de/favicon-dark.png' alt='Kinomuseum Berlin e. V.' width='62' height='62' style='display:block;border:0;width:62px;height:62px;' />" +
+            "</td>" +
+            "<td valign='middle'>" +
+            "<div style='font-family:Arial Narrow,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#F0EDE4;line-height:1.15;'>KINOMUSEUM BERLIN E. V.</div>" +
+            "<div style='font-family:Georgia,serif;font-style:italic;font-size:13px;color:#B8B4AB;margin-top:4px;'>Vergangenheit bewahren. Filmkultur erleben.</div>" +
+            "</td>" +
+            "</tr></table>" +
+            "</td></tr>" +
+            /* Ivory Editorial Body */
+            "<tr><td style='padding:34px 32px 28px;background-color:#F0EDE4;color:#111111;'>" +
+            "<h1 style='margin:0 0 12px;font-family:Impact,Arial Narrow,Helvetica,Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#111111;line-height:1.1;'>IHRE NACHRICHT IST EINGEGANGEN.</h1>" +
+            "<div style='width:54px;height:3px;background-color:#A32328;margin:0 0 22px;'></div>" +
+            "<p style='margin:0 0 14px;font-family:Georgia,serif;font-size:15px;line-height:1.7;color:#111111;'>Guten Tag " + safeName + ",</p>" +
+            "<p style='margin:0 0 24px;font-family:Georgia,serif;font-size:15px;line-height:1.7;color:#2b2926;'>vielen Dank für Ihre Nachricht an das Kinomuseum Berlin e. V. Ihre Anfrage ist sicher in unserem Postfach eingegangen – wir melden uns schnellstmöglich persönlich bei Ihnen.</p>" +
+            /* Archive Ticket Copy Box */
+            "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#FFFFFF;border:1px solid #111111;border-left:4px solid #A32328;margin:0 0 26px;'>" +
+            "<tr><td style='padding:18px 20px;'>" +
+            "<div style='font-family:Courier New,Courier,monospace;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#A32328;margin:0 0 10px;'>KOPIE IHRER ANFRAGE &middot; " + dateLabel + " UHR</div>" +
+            "<div style='font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#111111;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #E6E2D8;'>Betreff: " + safeSubject + "</div>" +
+            "<div style='font-family:Georgia,serif;font-size:14px;line-height:1.68;color:#222222;'>" + safeMsgHtml + "</div>" +
+            "</td></tr></table>" +
+            /* CTA Link */
+            "<table role='presentation' cellpadding='0' cellspacing='0' style='margin:0 0 8px;'><tr>" +
+            "<td style='border:1px solid #111111;background-color:#F0EDE4;'>" +
+            "<a href='https://kinomuseumberlin.de/' style='display:inline-block;padding:11px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#111111;text-decoration:none;'>ZUR WEBSITE &rarr;</a>" +
+            "</td></tr></table>" +
+            "</td></tr>" +
+            /* Dark Footer */
+            "<tr><td style='background-color:#111111;padding:24px 32px;border-top:2px solid #A32328;color:#B8B4AB;'>" +
+            "<div style='font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#F0EDE4;margin:0 0 8px;'>KINOMUSEUM BERLIN E. V.</div>" +
+            "<div style='font-family:Georgia,serif;font-size:13px;line-height:1.65;color:#B8B4AB;margin:0 0 12px;'>" +
+            "Ausstellung im ALEXA Shopping Center, 2. OG &middot; Grunerstra&szlig;e 20 &middot; 10179 Berlin<br/>" +
+            "Montag bis Samstag, 13:00 bis 20:00 Uhr &middot; Eintritt frei" +
+            "</div>" +
+            "<div style='font-family:Courier New,Courier,monospace;font-size:12px;line-height:1.6;margin:0 0 14px;'>" +
+            "<a href='https://kinomuseumberlin.de/' style='color:#F0EDE4;text-decoration:underline;'>kinomuseumberlin.de</a>" +
+            " &nbsp;&middot;&nbsp; " +
+            "<a href='mailto:info@kinomuseumberlin.de' style='color:#F0EDE4;text-decoration:underline;'>info@kinomuseumberlin.de</a>" +
+            "</div>" +
+            "<div style='font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#827E76;padding-top:12px;border-top:1px solid #262626;'>" +
+            "Dies ist eine automatisch versendete Eingangsbest&auml;tigung von noreply@kinomuseumberlin.de. Bei R&uuml;ckfragen k&ouml;nnen Sie direkt auf diese E-Mail antworten." +
+            "</div>" +
+            "</td></tr>" +
+            "</table>" +
+            "</td></tr></table>" +
+            "</body></html>";
+
           const confirmRes = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: {
@@ -426,30 +490,8 @@ export default {
                 subject +
                 "\n\n" +
                 message +
-                "\n\n---\nKinomuseum Berlin e. V.\nAusstellung im ALEXA Shopping Center, 2. OG · Grunerstraße 20 · 10179 Berlin\nWeb: https://kinomuseumberlin.de · E-Mail: info@kinomuseumberlin.de\n\nHinweis: Dies ist eine automatisch versendete Eingangsbestätigung von noreply@kinomuseumberlin.de.",
-              html:
-                "<div style='font-family:Georgia,serif;background:#111111;color:#F0EDE4;padding:32px;max-width:560px;margin:0 auto;border:1px solid #2b2b2b'>" +
-                "<p style='font-family:sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A32328;margin:0 0 10px'>KINOMUSEUM BERLIN E. V.</p>" +
-                "<h1 style='font-family:sans-serif;font-size:22px;margin:0 0 16px;color:#F0EDE4'>Ihre Nachricht ist eingegangen</h1>" +
-                "<p style='font-size:15px;line-height:1.65;color:#F0EDE4;margin:0 0 14px'>Guten Tag " +
-                safeName +
-                ",</p>" +
-                "<p style='font-size:15px;line-height:1.65;color:#B8B4AB;margin:0 0 22px'>vielen Dank für Ihre Nachricht an das Kinomuseum Berlin e. V. Ihre Anfrage wurde erfolgreich an unser Postfach übermittelt – wir melden uns schnellstmöglich bei Ihnen.</p>" +
-                "<div style='background:#1a1a1a;border-left:3px solid #A32328;padding:14px 16px;margin:0 0 24px'>" +
-                "<p style='font-family:sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#B8B4AB;margin:0 0 8px'>Kopie Ihrer Nachricht · " +
-                safeSubject +
-                "</p>" +
-                "<div style='font-size:14px;line-height:1.6;color:#F0EDE4'>" +
-                safeMsgHtml +
-                "</div></div>" +
-                "<hr style='border:none;border-top:1px solid #2b2b2b;margin:20px 0 14px'/>" +
-                "<p style='font-family:sans-serif;font-size:12px;color:#B8B4AB;margin:0;line-height:1.55'>" +
-                "<strong style='color:#F0EDE4'>Kinomuseum Berlin e. V.</strong><br/>" +
-                "Ausstellung im ALEXA Shopping Center, 2. OG · Grunerstraße 20 · 10179 Berlin<br/>" +
-                "<a href='https://kinomuseumberlin.de' style='color:#F0EDE4'>kinomuseumberlin.de</a> · info@kinomuseumberlin.de" +
-                "</p>" +
-                "<p style='font-family:sans-serif;font-size:11px;color:#7a766e;margin:14px 0 0'>Automatische Eingangsbestätigung von noreply@kinomuseumberlin.de.</p>" +
-                "</div>"
+                "\n\n---\nKinomuseum Berlin e. V.\nAusstellung im ALEXA Shopping Center, 2. OG · Grunerstraße 20 · 10179 Berlin\nMontag bis Samstag, 13:00 bis 20:00 Uhr · Eintritt frei\nWeb: https://kinomuseumberlin.de · E-Mail: info@kinomuseumberlin.de\n\nHinweis: Dies ist eine automatisch versendete Eingangsbestätigung von noreply@kinomuseumberlin.de.",
+              html: confirmHtml
             })
           });
           confirmationSent = confirmRes.ok;
