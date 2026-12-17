@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { CMS_API_BASE, useSiteContent } from '../context/SiteContentContext';
 import './SubPages.css';
 
 export function BesuchPage() {
@@ -10,22 +10,47 @@ export function BesuchPage() {
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     document.title = 'Besuch & Kontakt | Kinomuseum Berlin e. V.';
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const mailSubject = encodeURIComponent(
-      subject.trim() || `Anfrage über Website Kinomuseum Berlin von ${name.trim()}`,
-    );
-    const mailBody = encodeURIComponent(
-      `Name: ${name.trim()}\nE-Mail: ${email.trim()}\n\n${message.trim()}`,
-    );
-    window.location.href = `mailto:${VEREIN_INFO.contact.email}?subject=${mailSubject}&body=${mailBody}`;
-    setSubmitted(true);
+    setError(null);
+    setSubmitted(false);
+    setSending(true);
+    try {
+      const res = await fetch(`${CMS_API_BASE}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim(),
+          message: message.trim(),
+          website,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || 'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.');
+        return;
+      }
+      setSubmitted(true);
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+    } catch {
+      setError('Netzwerkfehler beim Senden. Bitte versuchen Sie es erneut oder schreiben Sie direkt an info@kinomuseumberlin.de.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -147,11 +172,22 @@ export function BesuchPage() {
             </h2>
             <p style={{ color: 'var(--kmb-muted-on-light)', marginBottom: '1.75rem' }}>
               Für Fragen zu Öffnungszeiten, zur Anmeldung für das Samstagstreffen (19:45 Uhr), zu
-              Archivanfragen oder zur Mitgliedschaft. Dieses Formular speichert keine Daten auf
-              Drittservern, sondern öffnet direkt Ihr lokales E-Mail-Programm.
+              Archivanfragen oder zur Mitgliedschaft. Ihre Nachricht wird direkt an unser Postfach{' '}
+              <strong>info@kinomuseumberlin.de</strong> übermittelt.
             </p>
 
             <form className="kmb-form" onSubmit={handleSubmit}>
+              <div style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               <div className="kmb-field">
                 <label htmlFor="contact-name">Name *</label>
                 <input
@@ -197,16 +233,26 @@ export function BesuchPage() {
               </div>
 
               <div>
-                <button type="submit" className="kmb-btn kmb-btn--dark">
-                  E-Mail vorbereiten
+                <button type="submit" className="kmb-btn kmb-btn--dark" disabled={sending}>
+                  {sending ? 'Wird gesendet…' : 'Nachricht absenden'}
                 </button>
               </div>
 
+              {error && (
+                <p
+                  className="notice-box"
+                  role="alert"
+                  style={{ borderLeftColor: 'var(--kmb-red)', color: 'var(--kmb-red)' }}
+                >
+                  {error}
+                </p>
+              )}
+
               {submitted && (
                 <p className="notice-box" role="status">
-                  Ihr E-Mail-Programm wurde mit Ihrer Nachricht an {VEREIN_INFO.contact.email}{' '}
-                  geöffnet. Alternativ können Sie uns direkt unter {VEREIN_INFO.contact.email}{' '}
-                  schreiben.
+                  Vielen Dank! Ihre Nachricht wurde erfolgreich an{' '}
+                  <strong>info@kinomuseumberlin.de</strong> übermittelt. Wir melden uns schnellstmöglich
+                  bei Ihnen.
                 </p>
               )}
             </form>

@@ -349,7 +349,59 @@ export default {
       });
     }
 
-    // 2. Public: GET /api/auth/config
+    // 2. Public: POST /api/contact (Kontaktformular -> direkt ins Postfach info@kinomuseumberlin.de)
+    if (req.method === "POST" && url.pathname === "/api/contact") {
+      const body = await req.json().catch(() => ({}));
+      // Honeypot gegen Spam-Bots
+      if (typeof body.website === "string" && body.website.trim().length > 0) {
+        return jsonResp(req, { ok: true });
+      }
+
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+      const subjectRaw = typeof body.subject === "string" ? body.subject.trim() : "";
+      const message = typeof body.message === "string" ? body.message.trim() : "";
+
+      if (!name || name.length > 160) {
+        return jsonResp(req, { ok: false, error: "Bitte geben Sie Ihren Namen ein." }, 400);
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return jsonResp(req, { ok: false, error: "Bitte geben Sie eine gültige E-Mail-Adresse ein." }, 400);
+      }
+      if (!message || message.length < 3 || message.length > 10000) {
+        return jsonResp(req, { ok: false, error: "Bitte geben Sie eine Nachricht ein." }, 400);
+      }
+
+      // Einfaches Rate-Limiting pro IP (max. 5 Anfragen pro 10 Minuten)
+      const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+      const rlKey = "contact_rl:" + (await sha256Hex(ip)).slice(0, 24);
+      const currentCount = Number((await env.CMS_KV.get(rlKey)) || "0");
+      if (currentCount >= 5) {
+        return jsonResp(
+          req,
+          { ok: false, error: "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in wenigen Minuten erneut." },
+          429
+        );
+      }
+      await env.CMS_KV.put(rlKey, String(currentCount + 1), { expirationTtl: 60 * 10 });
+
+      const subject = subjectRaw || `Kontaktanfrage über Website von ${name}`;
+      const id = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      const messageId = `<contact-${id}@kinomuseumberlin.de>`;
+      const textBody = `${message}\n\n---\nGesendet über das Kontaktformular auf kinomuseumberlin.de/besuch\nName: ${name}\nE-Mail: ${email}`;
+
+      await env.MAIL_DB.prepare(
+        `INSERT INTO emails (id, folder, from_address, from_name, to_address, subject, text_body, html_body, message_id, in_reply_to, is_read, created_at)
+         VALUES (?, 'inbox', ?, ?, ?, ?, ?, '', ?, '', 0, ?)`
+      )
+        .bind(id, email, name, MAILBOX_ADDRESS, subject, textBody, messageId, createdAt)
+        .run();
+
+      return jsonResp(req, { ok: true, id });
+    }
+
+    // 3. Public: GET /api/auth/config
     if (req.method === "GET" && url.pathname === "/api/auth/config") {
       const googleClientId = (await env.CMS_KV.get("auth_google_client_id")) || "";
       const hasResend = Boolean(await env.CMS_KV.get("auth_resend_api_key"));
