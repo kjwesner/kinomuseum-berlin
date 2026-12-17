@@ -35,8 +35,8 @@ export const VEREIN_INFO = {
       'In der verlinkten Beitrittserklärung ist als Vereinsanschrift zudem Ruschestraße 103, Haus 18, 10365 Berlin angegeben.',
   },
   contact: {
-    email: 'kinomuseumberlin@gmail.com',
-    secondaryEmail: 'info@kinomuseum-berlin.de',
+    email: 'info@kinomuseumberlin.de',
+    secondaryEmail: '',
     phone: '0177 853 1571',
     phoneHref: 'tel:+491778531571',
     facebook: 'https://www.facebook.com/KinomuseumBerlin/',

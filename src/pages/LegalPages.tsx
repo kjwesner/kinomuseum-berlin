@@ -63,8 +63,36 @@ export function ImpressumPage() {
           <p>
             Telefon: {VEREIN_INFO.contact.phone}
             <br />
-            E-Mail: {VEREIN_INFO.contact.email} (weitere Vereinsadresse in Dokumenten:{' '}
-            {VEREIN_INFO.contact.secondaryEmail})
+            E-Mail:{' '}
+            <a href={`mailto:${VEREIN_INFO.contact.email}`} style={{ textDecoration: 'underline' }}>
+              {VEREIN_INFO.contact.email}
+            </a>
+          </p>
+
+          <h2
+            className="display-title"
+            style={{ fontSize: 'var(--text-xl)', margin: '2.5rem 0 1rem' }}
+          >
+            ENTWICKLUNG &amp; TECHNISCHE BETREUUNG
+          </h2>
+          <p>
+            Diese Website wurde von <strong>Karl Johann Wesner</strong> konzipiert, gestaltet und
+            entwickelt und wird weiterhin technisch betreut.
+            <br />
+            Website:{' '}
+            <a
+              href="https://karljohann.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: 'underline' }}
+            >
+              karljohann.com
+            </a>
+            <br />
+            E-Mail:{' '}
+            <a href="mailto:contact@karljohann.com" style={{ textDecoration: 'underline' }}>
+              contact@karljohann.com
+            </a>
           </p>
 
           <h2
