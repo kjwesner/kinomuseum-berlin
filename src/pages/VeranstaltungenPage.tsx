@@ -132,7 +132,19 @@ export function VeranstaltungenPage() {
                       />
                     </h3>
                     <div className="archive-code" style={{ color: 'var(--kmb-red)' }}>
-                      {ev.location} · {ev.city}
+                      <EditableText
+                        path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.location`}
+                        value={ev.location}
+                      />
+                      {ev.city && ev.city.trim() && (
+                        <>
+                          {' · '}
+                          <EditableText
+                            path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.city`}
+                            value={ev.city}
+                          />
+                        </>
+                      )}
                     </div>
                     {ev.description && (
                       <EditableText

@@ -433,7 +433,8 @@ export function HomePage() {
                     <div>
                       <h3 className="program-row__title">{ev.title}</h3>
                       <span className="program-row__venue">
-                        {ev.location} · {ev.city}
+                        {ev.location}
+                        {ev.city && ev.city.trim() ? ` · ${ev.city}` : ''}
                       </span>
                       {ev.linkUrl && ev.linkUrl.trim() && (
                         <div style={{ marginTop: '0.65rem' }}>

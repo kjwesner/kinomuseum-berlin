@@ -1370,14 +1370,30 @@ export function AdminDashboardPage() {
                       />
                     </div>
                     <div className="studio-field">
-                      <label>Ort</label>
+                      <label>Adresse / Ort</label>
                       <input
                         type="text"
+                        placeholder="z. B. ALEXA Shopping Center, 2. OG"
                         value={ev.location}
                         onChange={(e) =>
                           updateContent((p) => {
                             const next = [...p.chronicleEvents];
                             next[idx] = { ...next[idx], location: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Stadt</label>
+                      <input
+                        type="text"
+                        placeholder="z. B. Berlin"
+                        value={ev.city || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], city: e.target.value };
                             return { ...p, chronicleEvents: next };
                           })
                         }
@@ -1579,6 +1595,82 @@ export function AdminDashboardPage() {
                     />
                   </div>
                   <div className="studio-field">
+                    <label>Etage / Zusatz</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.floor}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              floor: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Straße &amp; Hausnummer</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.street}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              street: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>PLZ &amp; Stadt</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.zipCity}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              zipCity: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>Stadtteil / Lage</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.exhibitionLocation.district}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            exhibitionLocation: {
+                              ...p.vereinInfo.exhibitionLocation,
+                              district: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
                     <label>Öffnungszeiten</label>
                     <input
                       type="text"
@@ -1610,6 +1702,48 @@ export function AdminDashboardPage() {
                             exhibitionLocation: {
                               ...p.vereinInfo.exhibitionLocation,
                               admission: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="studio-card">
+                  <h3 className="studio-card__title">Postanschrift (Verein)</h3>
+                  <div className="studio-field">
+                    <label>Straße &amp; Hausnummer</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.postalAddress.street}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            postalAddress: {
+                              ...p.vereinInfo.postalAddress,
+                              street: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="studio-field">
+                    <label>PLZ &amp; Stadt</label>
+                    <input
+                      type="text"
+                      value={content.vereinInfo.postalAddress.zipCity}
+                      onChange={(e) =>
+                        updateContent((p) => ({
+                          ...p,
+                          vereinInfo: {
+                            ...p.vereinInfo,
+                            postalAddress: {
+                              ...p.vereinInfo.postalAddress,
+                              zipCity: e.target.value,
                             },
                           },
                         }))
