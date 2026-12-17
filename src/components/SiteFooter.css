@@ -116,6 +116,18 @@
   color: var(--kmb-ivory);
 }
 
+.site-footer__credit a {
+  color: var(--kmb-ivory);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.site-footer__credit a:hover,
+.site-footer__credit a:focus-visible {
+  color: var(--kmb-red);
+}
+
 /* Monumentaler typografischer Abschluss-Schriftzug */
 .site-footer__wordmark {
   width: 100%;

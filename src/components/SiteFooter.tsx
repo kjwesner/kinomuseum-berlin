@@ -141,6 +141,12 @@ export function SiteFooter() {
           <div className="site-footer__legal">
             <Link to="/impressum">Impressum & Bildnachweise</Link>
             <Link to="/datenschutz">Datenschutz</Link>
+            <span className="site-footer__credit">
+              Entwickelt von{' '}
+              <a href="https://karljohann.com/" target="_blank" rel="noopener noreferrer">
+                Karl Johann
+              </a>
+            </span>
           </div>
         </div>
       </div>
