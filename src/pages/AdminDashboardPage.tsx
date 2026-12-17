@@ -1309,7 +1309,10 @@ export function AdminDashboardPage() {
                 {content.chronicleEvents.map((ev, idx) => (
                   <div key={ev.id} className="studio-card">
                     <div className="studio-card__head">
-                      <h3 className="studio-card__title">{ev.dateLabel}</h3>
+                      <h3 className="studio-card__title">
+                        {ev.dateLabel}
+                        {ev.timeLabel?.trim() ? ` · ${ev.timeLabel.trim()}` : ''}
+                      </h3>
                       <button
                         type="button"
                         className="studio-mini-btn studio-mini-btn--danger"
@@ -1346,6 +1349,21 @@ export function AdminDashboardPage() {
                           updateContent((p) => {
                             const next = [...p.chronicleEvents];
                             next[idx] = { ...next[idx], dateLabel: e.target.value };
+                            return { ...p, chronicleEvents: next };
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="studio-field">
+                      <label>Uhrzeit (optional)</label>
+                      <input
+                        type="text"
+                        placeholder="z. B. 19:00 Uhr oder 18:00 – 21:00 Uhr"
+                        value={ev.timeLabel || ''}
+                        onChange={(e) =>
+                          updateContent((p) => {
+                            const next = [...p.chronicleEvents];
+                            next[idx] = { ...next[idx], timeLabel: e.target.value };
                             return { ...p, chronicleEvents: next };
                           })
                         }

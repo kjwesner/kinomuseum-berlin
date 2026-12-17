@@ -108,10 +108,18 @@ export function VeranstaltungenPage() {
               <article key={ev.id} className="chronicle-item">
                 <div className="chronicle-item__grid">
                   <div>
-                    <div className="chronicle-item__date">{ev.dateLabel}</div>
-                    {ev.timeLabel && (
+                    <div className="chronicle-item__date">
+                      <EditableText
+                        path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.dateLabel`}
+                        value={ev.dateLabel}
+                      />
+                    </div>
+                    {ev.timeLabel && ev.timeLabel.trim() && (
                       <div className="archive-code" style={{ color: 'var(--kmb-muted-on-light)', marginTop: '0.25rem' }}>
-                        {ev.timeLabel}
+                        <EditableText
+                          path={`chronicleEvents.${CHRONICLE_EVENTS.indexOf(ev)}.timeLabel`}
+                          value={ev.timeLabel}
+                        />
                       </div>
                     )}
                   </div>

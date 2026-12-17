@@ -419,7 +419,17 @@ export function HomePage() {
               <ul className="program-list">
                 {recentChronicle.map((ev) => (
                   <li key={ev.id} className="program-row">
-                    <span className="program-row__date">{ev.dateLabel}</span>
+                    <div>
+                      <span className="program-row__date">{ev.dateLabel}</span>
+                      {ev.timeLabel && ev.timeLabel.trim() && (
+                        <div
+                          className="archive-code"
+                          style={{ color: 'var(--kmb-paper-gray)', marginTop: '0.2rem' }}
+                        >
+                          {ev.timeLabel}
+                        </div>
+                      )}
+                    </div>
                     <div>
                       <h3 className="program-row__title">{ev.title}</h3>
                       <span className="program-row__venue">
