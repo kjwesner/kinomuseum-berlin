@@ -1,19 +1,23 @@
 import { useEffect } from 'react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './SubPages.css';
 
 export function ImpressumPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
-    document.title = 'Impressum & Bildnachweise | Kinomuseum Berlin e. V.';
-  }, []);
+    document.title = t(
+      'Impressum & Bildnachweise | Kinomuseum Berlin e. V.',
+      'Legal Notice & Credits | Kinomuseum Berlin e. V.',
+    );
+  }, [t]);
 
   return (
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">IMPRESSUM</h1>
+          <h1 className="page-masthead__title">{t('IMPRESSUM', 'LEGAL NOTICE')}</h1>
           <p className="page-masthead__lead">
             Angaben gemäß § 5 DDG sowie Bildnachweise und Lizenzangaben.
           </p>
@@ -125,17 +129,18 @@ export function ImpressumPage() {
 }
 
 export function DatenschutzPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
-    document.title = 'Datenschutz | Kinomuseum Berlin e. V.';
-  }, []);
+    document.title = t('Datenschutz | Kinomuseum Berlin e. V.', 'Privacy Policy | Kinomuseum Berlin e. V.');
+  }, [t]);
 
   return (
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">DATENSCHUTZ</h1>
+          <h1 className="page-masthead__title">{t('DATENSCHUTZ', 'PRIVACY POLICY')}</h1>
           <p className="page-masthead__lead">
             Informationen zur Verarbeitung personenbezogener Daten gemäß Datenschutz-Grundverordnung
             (DSGVO).

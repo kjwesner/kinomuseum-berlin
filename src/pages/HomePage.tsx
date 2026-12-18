@@ -7,6 +7,7 @@ import { RedStroke } from '../components/RedStroke';
 import { FilmstripDivider } from '../components/FilmstripDivider';
 import { EditableText } from '../components/EditableText';
 import { useSiteContent, type HomeSectionId } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './HomePage.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -22,7 +23,9 @@ const SECTION_LABELS: Record<HomeSectionId, string> = {
 
 export function HomePage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const { content, studioEditMode, studioSelectedBlock, selectStudioBlock } = useSiteContent();
+  const { studioEditMode, studioSelectedBlock, selectStudioBlock } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const { home, vereinInfo, collection, chronicleEvents } = content;
 
   useEffect(() => {
@@ -332,7 +335,7 @@ export function HomePage() {
                   const isInternal = url.startsWith('/');
                   const inner = (
                     <>
-                      <span className="hero__announcement-tag">AKTUELL</span>
+                      <span className="hero__announcement-tag">{t('AKTUELL', 'NEWS')}</span>
                       <span className="hero__announcement-text">
                         <EditableText
                           path="home.hero.announcementText"

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { type CollectionItem } from '../data/museumData';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
+import { EN_CATEGORY_LABELS } from '../data/translationsEn';
 import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
@@ -15,7 +16,8 @@ const CATEGORIES: Array<'Alle' | CollectionItem['category']> = [
 ];
 
 export function SammlungPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { isEn, t } = useLanguage();
   const COLLECTION_ITEMS = content.collection;
   const [activeCategory, setActiveCategory] = useState<'Alle' | CollectionItem['category']>('Alle');
 
@@ -32,11 +34,12 @@ export function SammlungPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">DIE SAMMLUNG</h1>
+          <h1 className="page-masthead__title">{t('DIE SAMMLUNG', 'THE COLLECTION')}</h1>
           <p className="page-masthead__lead">
-            Dokumentierte Sammlungsschwerpunkte des Kinomuseum Berlin e. V.: analoge und digitale
-            Projektionstechnik, 70mm-Filmarchiv, Berliner Filmtheater-Fotografien, Filmplakatkunst
-            und Filmliteratur.
+            {t(
+              'Dokumentierte Sammlungsschwerpunkte des Kinomuseum Berlin e. V.: analoge und digitale Projektionstechnik, 70mm-Filmarchiv, Berliner Filmtheater-Fotografien, Filmplakatkunst und Filmliteratur.',
+              'Documented core collections of Kinomuseum Berlin e. V.: analog and digital projection technology, 70mm film archive, Berlin movie theater photography, film posters, and cinema literature.',
+            )}
           </p>
         </div>
       </section>
@@ -52,7 +55,7 @@ export function SammlungPage() {
                 aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(cat)}
               >
-                {cat}
+                {isEn ? EN_CATEGORY_LABELS[cat] || cat : cat}
               </button>
             ))}
           </div>
@@ -98,7 +101,7 @@ export function SammlungPage() {
                     style={{ margin: '0 0 1.5rem', color: 'var(--kmb-muted-on-light)' }}
                   />
                   <Link to={`/sammlung/${item.id}`} className="kmb-btn kmb-btn--dark">
-                    <span>Archivblatt öffnen</span>
+                    <span>{t('Archivblatt öffnen', 'Open archive sheet')}</span>
                     <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>

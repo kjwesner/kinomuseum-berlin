@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import { FilmstripDivider } from '../components/FilmstripDivider';
 import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
 export function AusstellungPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const EXHIBITIONS = content.exhibitions;
   const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
@@ -22,10 +23,12 @@ export function AusstellungPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">AUSSTELLUNGEN</h1>
+          <h1 className="page-masthead__title">{t('AUSSTELLUNGEN', 'EXHIBITIONS')}</h1>
           <p className="page-masthead__lead">
-            Aktuelle Dauerausstellung im ALEXA Shopping Center, laufende Ausstellungsplanungen
-            sowie dokumentierte Ausstellungen aus der Vereinsgeschichte seit 2010.
+            {t(
+              'Aktuelle Dauerausstellung im ALEXA Shopping Center, laufende Ausstellungsplanungen sowie dokumentierte Ausstellungen aus der Vereinsgeschichte seit 2010.',
+              'Current permanent exhibition at ALEXA Shopping Center, upcoming exhibition plans, and documented exhibitions from the association’s history since 2010.',
+            )}
           </p>
         </div>
       </section>
@@ -66,14 +69,14 @@ export function AusstellungPage() {
 
             <div className="ticket-box">
               <strong className="cond-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
-                Besuchsinformationen
+                {t('Besuchsinformationen', 'Visitor Information')}
               </strong>
               <p style={{ margin: '0 0 0.75rem', fontSize: '0.92rem' }}>
                 {VEREIN_INFO.exhibitionLocation.hoursNote} ·{' '}
                 <strong>{VEREIN_INFO.exhibitionLocation.admission}</strong>
               </p>
               <Link to="/besuch" className="kmb-btn kmb-btn--red-solid">
-                <span>Besuch planen</span>
+                <span>{t('Besuch planen', 'Plan your visit')}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -133,7 +136,7 @@ export function AusstellungPage() {
             className="display-title"
             style={{ fontSize: 'var(--text-2xl)', margin: '0 0 2.25rem' }}
           >
-            VERGANGENE AUSSTELLUNGEN
+            {t('VERGANGENE AUSSTELLUNGEN', 'PAST EXHIBITIONS')}
           </h2>
 
           <div>

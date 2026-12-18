@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { type ChronicleEvent } from '../data/museumData';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
+import { EN_CATEGORY_LABELS } from '../data/translationsEn';
 import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
@@ -16,7 +17,8 @@ const EVENT_CATEGORIES: Array<'Alle' | ChronicleEvent['category']> = [
 ];
 
 export function VeranstaltungenPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { isEn, t } = useLanguage();
   const CHRONICLE_EVENTS = content.chronicleEvents;
   const VEREIN_INFO = content.vereinInfo;
   const [selectedCategory, setSelectedCategory] = useState<'Alle' | ChronicleEvent['category']>(
@@ -24,8 +26,11 @@ export function VeranstaltungenPage() {
   );
 
   useEffect(() => {
-    document.title = 'Veranstaltungen & Chronik | Kinomuseum Berlin e. V.';
-  }, []);
+    document.title = t(
+      'Veranstaltungen & Chronik | Kinomuseum Berlin e. V.',
+      'Events & Chronicle | Kinomuseum Berlin e. V.',
+    );
+  }, [t]);
 
   const filteredEvents =
     selectedCategory === 'Alle'
@@ -36,10 +41,12 @@ export function VeranstaltungenPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">VERANSTALTUNGEN</h1>
+          <h1 className="page-masthead__title">{t('VERANSTALTUNGEN', 'EVENTS')}</h1>
           <p className="page-masthead__lead">
-            Aktuelle Treffen sowie die dokumentierte Veranstaltungschronik des Kinomuseum Berlin e.
-            V. von 2010 bis 2025 – von 70mm-Festivals bis zu Workshops und Ausstellungen.
+            {t(
+              'Aktuelle Treffen sowie die dokumentierte Veranstaltungschronik des Kinomuseum Berlin e. V. von 2010 bis 2025 – von 70mm-Festivals bis zu Workshops und Ausstellungen.',
+              'Current gatherings and the documented event chronicle of Kinomuseum Berlin e. V. — from 70mm film festivals to hands-on workshops and exhibitions.',
+            )}
           </p>
         </div>
       </section>
@@ -52,7 +59,7 @@ export function VeranstaltungenPage() {
               className="display-title"
               style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
-              REGELMÄSSIGES SAMSTAGSTREFFEN
+              {t('REGELMÄSSIGES SAMSTAGSTREFFEN', 'WEEKLY SATURDAY MEETING')}
             </h2>
             <EditableText
               as="p"
@@ -91,10 +98,10 @@ export function VeranstaltungenPage() {
             className="display-title"
             style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1.75rem' }}
           >
-            VERANSTALTUNGS&shy;CHRONIK
+            {t('VERANSTALTUNGS\u00ADCHRONIK', 'EVENT CHRONICLE')}
           </h2>
 
-          <div className="filter-bar" role="group" aria-label="Chronik nach Kategorie filtern">
+          <div className="filter-bar" role="group" aria-label={t('Chronik nach Kategorie filtern', 'Filter events by category')}>
             {EVENT_CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -103,7 +110,7 @@ export function VeranstaltungenPage() {
                 aria-pressed={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
               >
-                {cat}
+                {isEn ? EN_CATEGORY_LABELS[cat] || cat : cat}
               </button>
             ))}
           </div>
@@ -171,7 +178,7 @@ export function VeranstaltungenPage() {
                         className="kmb-btn kmb-btn--dark"
                         style={{ padding: '0.5rem 1.05rem', fontSize: '0.82rem' }}
                       >
-                        <span>Details &amp; Infos</span>
+                        <span>{t('Details & Infos', 'Details & Info')}</span>
                         <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                       {ev.linkUrl && ev.linkUrl.trim() && (

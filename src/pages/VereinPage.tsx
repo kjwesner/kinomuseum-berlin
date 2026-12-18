@@ -2,25 +2,31 @@ import { useEffect } from 'react';
 import { Download, ExternalLink } from 'lucide-react';
 import { RedStroke } from '../components/RedStroke';
 import { FilmstripDivider } from '../components/FilmstripDivider';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './SubPages.css';
 
 export function VereinPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const MEMBERSHIP_BENEFITS = content.membershipBenefits;
   const VEREIN_INFO = content.vereinInfo;
   useEffect(() => {
-    document.title = 'Der Verein & Mitgliedschaft | Kinomuseum Berlin e. V.';
-  }, []);
+    document.title = t(
+      'Der Verein & Mitgliedschaft | Kinomuseum Berlin e. V.',
+      'Association & Membership | Kinomuseum Berlin e. V.',
+    );
+  }, [t]);
 
   return (
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">DER VEREIN</h1>
+          <h1 className="page-masthead__title">{t('DER VEREIN', 'THE ASSOCIATION')}</h1>
           <p className="page-masthead__lead">
-            Mitgliedschaft, Satzungszweck, ehrenamtliche Mitwirkung und Spendenmöglichkeiten zur
-            Bewahrung der analogen Kinokultur in Berlin.
+            {t(
+              'Mitgliedschaft, Satzungszweck, ehrenamtliche Mitwirkung und Spendenmöglichkeiten zur Bewahrung der analogen Kinokultur in Berlin.',
+              'Membership, non-profit mission, volunteering, and donation opportunities to preserve analog cinema culture in Berlin.',
+            )}
           </p>
         </div>
       </section>
@@ -33,7 +39,7 @@ export function VereinPage() {
               className="display-title"
               style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
-              ZIELSETZUNG DES VEREINS
+              {t('ZIELSETZUNG DES VEREINS', 'OUR MISSION')}
             </h2>
             <div style={{ width: '90px', marginBottom: '1.4rem' }}>
               <RedStroke variant="short" />

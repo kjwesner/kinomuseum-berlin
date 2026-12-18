@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './SiteHeader.css';
 
 const NAV_ITEMS = [
-  { to: '/museum', label: 'Museum' },
-  { to: '/sammlung', label: 'Sammlung' },
-  { to: '/ausstellung', label: 'Ausstellung' },
-  { to: '/veranstaltungen', label: 'Veranstaltungen' },
-  { to: '/kinogeschichte', label: 'Kinogeschichte' },
-  { to: '/verein', label: 'Verein' },
+  { to: '/museum', de: 'Museum', en: 'Museum' },
+  { to: '/sammlung', de: 'Sammlung', en: 'Collection' },
+  { to: '/ausstellung', de: 'Ausstellung', en: 'Exhibitions' },
+  { to: '/veranstaltungen', de: 'Veranstaltungen', en: 'Events' },
+  { to: '/kinogeschichte', de: 'Kinogeschichte', en: 'Cinema History' },
+  { to: '/verein', de: 'Verein', en: 'Association' },
 ];
 
 export function SiteHeader() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { lang, setLang, t } = useLanguage();
   const VEREIN_INFO = content.vereinInfo;
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
@@ -36,18 +37,45 @@ export function SiteHeader() {
     };
   }, [menuOpen]);
 
+  const langSwitcher = (
+    <div className="site-lang" role="group" aria-label={t('Sprache wählen', 'Select language')}>
+      <button
+        type="button"
+        className={`site-lang__btn ${lang === 'de' ? 'site-lang__btn--active' : ''}`}
+        aria-pressed={lang === 'de'}
+        onClick={() => setLang('de')}
+      >
+        DE
+      </button>
+      <span className="site-lang__sep" aria-hidden="true">
+        /
+      </span>
+      <button
+        type="button"
+        className={`site-lang__btn ${lang === 'en' ? 'site-lang__btn--active' : ''}`}
+        aria-pressed={lang === 'en'}
+        onClick={() => setLang('en')}
+      >
+        EN
+      </button>
+    </div>
+  );
+
   return (
     <header className="site-header" role="banner">
       <div className="container site-header__inner">
         <Link
           to="/"
           className="site-header__brand"
-          aria-label="Kinomuseum Berlin e. V. – Startseite"
+          aria-label={t('Kinomuseum Berlin e. V. – Startseite', 'Kinomuseum Berlin e. V. – Home')}
         >
           <span className="site-header__logo-wrap">
             <img
               src="/images/logo-original.jpg"
-              alt="Originales Vereinslogo Kinomuseum Berlin e. V."
+              alt={t(
+                'Originales Vereinslogo Kinomuseum Berlin e. V.',
+                'Original Kinomuseum Berlin e. V. logo',
+              )}
               className="site-header__logo"
               width={64}
               height={46}
@@ -55,7 +83,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="site-nav" aria-label="Hauptnavigation">
+        <nav className="site-nav" aria-label={t('Hauptnavigation', 'Main navigation')}>
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -64,7 +92,7 @@ export function SiteHeader() {
                 `site-nav__link ${isActive ? 'site-nav__link--active' : ''}`
               }
             >
-              {item.label}
+              {t(item.de, item.en)}
             </NavLink>
           ))}
           <NavLink
@@ -73,24 +101,33 @@ export function SiteHeader() {
               `site-nav__visit ${isActive ? 'site-nav__visit--active' : ''}`
             }
           >
-            Besuch
+            {t('Besuch', 'Visit')}
           </NavLink>
+          {langSwitcher}
         </nav>
 
-        <button
-          type="button"
-          className="site-header__toggle"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-          <span>{menuOpen ? 'Schließen' : 'Menü'}</span>
-        </button>
+        <div className="site-header__mobile-actions">
+          {langSwitcher}
+          <button
+            type="button"
+            className="site-header__toggle"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            <span>{menuOpen ? t('Schließen', 'Close') : t('Menü', 'Menu')}</span>
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
-        <div id="mobile-navigation" className="mobile-menu" role="dialog" aria-label="Mobiles Menü">
+        <div
+          id="mobile-navigation"
+          className="mobile-menu"
+          role="dialog"
+          aria-label={t('Mobiles Menü', 'Mobile menu')}
+        >
           <ul className="mobile-menu__list">
             <li className="mobile-menu__item">
               <NavLink
@@ -100,11 +137,11 @@ export function SiteHeader() {
                   `mobile-menu__link ${isActive ? 'mobile-menu__link--active' : ''}`
                 }
               >
-                <span>Start</span>
+                <span>{t('Start', 'Home')}</span>
                 <span className="mobile-menu__index">00</span>
               </NavLink>
             </li>
-            {[...NAV_ITEMS, { to: '/besuch', label: 'Besuch' }].map((item, idx) => (
+            {[...NAV_ITEMS, { to: '/besuch', de: 'Besuch', en: 'Visit' }].map((item, idx) => (
               <li key={item.to} className="mobile-menu__item">
                 <NavLink
                   to={item.to}
@@ -112,7 +149,7 @@ export function SiteHeader() {
                     `mobile-menu__link ${isActive ? 'mobile-menu__link--active' : ''}`
                   }
                 >
-                  <span>{item.label}</span>
+                  <span>{t(item.de, item.en)}</span>
                   <span className="mobile-menu__index">{String(idx + 1).padStart(2, '0')}</span>
                 </NavLink>
               </li>

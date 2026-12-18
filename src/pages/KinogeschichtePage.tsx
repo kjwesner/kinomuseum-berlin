@@ -3,18 +3,22 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FilmstripDivider } from '../components/FilmstripDivider';
 import { EditableText } from '../components/EditableText';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './SubPages.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function KinogeschichtePage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const HISTORY_CHAPTERS = content.historyChapters;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = 'Kinogeschichte | Kinomuseum Berlin e. V.';
+    document.title = t(
+      'Kinogeschichte | Kinomuseum Berlin e. V.',
+      'Berlin Cinema History | Kinomuseum Berlin e. V.',
+    );
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !containerRef.current) return;
 
@@ -41,7 +45,9 @@ export function KinogeschichtePage() {
     <div ref={containerRef}>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">BERLINER KINOGESCHICHTE</h1>
+          <h1 className="page-masthead__title">
+            {t('BERLINER KINOGESCHICHTE', 'BERLIN CINEMA HISTORY')}
+          </h1>
           <p className="page-masthead__lead">
             Von den Brüdern Skladanowsky über die großen Filmpaläste der 1920er Jahre und die
             70mm-Breitwand-Ära bis zur Bewahrung des analogen Filmerbes im Kinomuseum Berlin e. V.

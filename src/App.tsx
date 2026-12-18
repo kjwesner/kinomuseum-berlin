@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SiteContentProvider } from './context/SiteContentContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
 import { PageMotionController } from './components/PageMotionController';
@@ -74,10 +75,12 @@ function AppShell() {
 export function App() {
   return (
     <SiteContentProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <AppShell />
-      </BrowserRouter>
+      <LanguageProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <AppShell />
+        </BrowserRouter>
+      </LanguageProvider>
     </SiteContentProvider>
   );
 }

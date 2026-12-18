@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './SiteFooter.css';
 
 export function SiteFooter() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const VEREIN_INFO = content.vereinInfo;
   return (
     <footer className="site-footer" role="contentinfo">
@@ -13,7 +14,10 @@ export function SiteFooter() {
           <div>
             <img
               src="/images/logo-original.jpg"
-              alt="Originales Vereinslogo Kinomuseum Berlin e. V."
+              alt={t(
+                'Originales Vereinslogo Kinomuseum Berlin e. V.',
+                'Original Kinomuseum Berlin e. V. logo',
+              )}
               className="site-footer__logo"
               width={80}
               height={58}
@@ -21,9 +25,10 @@ export function SiteFooter() {
             />
             <p className="site-footer__org">{VEREIN_INFO.name}</p>
             <p className="site-footer__desc">
-              {VEREIN_INFO.legal.nonProfitStatus} (seit {VEREIN_INFO.foundedYear}). Bewahrung und
-              Vermittlung analoger Kinotechnik, historischer Filmformate (8–70 mm), Filmplakate und
-              Berliner Filmtheatergeschichte.
+              {t(
+                `${VEREIN_INFO.legal.nonProfitStatus} (seit ${VEREIN_INFO.foundedYear}). Bewahrung und Vermittlung analoger Kinotechnik, historischer Filmformate (8–70 mm), Filmplakate und Berliner Filmtheatergeschichte.`,
+                `${VEREIN_INFO.legal.nonProfitStatus} (since ${VEREIN_INFO.foundedYear}). Preserving and sharing analog cinema technology, historical film formats (8–70 mm), movie posters, and Berlin cinema history.`,
+              )}
             </p>
             <div className="site-footer__socials">
               <a
@@ -63,44 +68,44 @@ export function SiteFooter() {
             <ul className="site-footer__list">
               <li>
                 <Link to="/museum" className="site-footer__link">
-                  Das Museum
+                  {t('Das Museum', 'The Museum')}
                 </Link>
               </li>
               <li>
                 <Link to="/sammlung" className="site-footer__link">
-                  Historische Sammlung
+                  {t('Historische Sammlung', 'Historical Collection')}
                 </Link>
               </li>
               <li>
                 <Link to="/ausstellung" className="site-footer__link">
-                  Ausstellungen
+                  {t('Ausstellungen', 'Exhibitions')}
                 </Link>
               </li>
               <li>
                 <Link to="/veranstaltungen" className="site-footer__link">
-                  Veranstaltungen & Chronik
+                  {t('Veranstaltungen & Chronik', 'Events & Chronicle')}
                 </Link>
               </li>
               <li>
                 <Link to="/kinogeschichte" className="site-footer__link">
-                  Berliner Kinogeschichte
+                  {t('Berliner Kinogeschichte', 'Berlin Cinema History')}
                 </Link>
               </li>
               <li>
                 <Link to="/verein" className="site-footer__link">
-                  Verein & Mitgliedschaft
+                  {t('Verein & Mitgliedschaft', 'Association & Membership')}
                 </Link>
               </li>
               <li>
                 <Link to="/besuch" className="site-footer__link">
-                  Besuch & Kontakt
+                  {t('Besuch & Kontakt', 'Visit & Contact')}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h2 className="site-footer__heading">Ausstellung</h2>
+            <h2 className="site-footer__heading">{t('Ausstellung', 'Exhibition')}</h2>
             <address className="site-footer__address">
               <div>
                 <strong>{VEREIN_INFO.exhibitionLocation.venue}</strong>
@@ -111,7 +116,7 @@ export function SiteFooter() {
                 {VEREIN_INFO.exhibitionLocation.zipCity}
               </div>
               <div>
-                <strong>Öffnungszeiten</strong>
+                <strong>{t('Öffnungszeiten', 'Opening Hours')}</strong>
                 {VEREIN_INFO.exhibitionLocation.hoursNote}
                 <br />
                 {VEREIN_INFO.exhibitionLocation.admission}
@@ -120,10 +125,10 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="site-footer__heading">Kontakt & Post</h2>
+            <h2 className="site-footer__heading">{t('Kontakt & Post', 'Contact & Mail')}</h2>
             <address className="site-footer__address">
               <div>
-                <strong>Postanschrift</strong>
+                <strong>{t('Postanschrift', 'Postal Address')}</strong>
                 {VEREIN_INFO.postalAddress.line1}
                 <br />
                 {VEREIN_INFO.postalAddress.street}
@@ -131,13 +136,13 @@ export function SiteFooter() {
                 {VEREIN_INFO.postalAddress.zipCity}
               </div>
               <div>
-                <strong>Direktkontakt</strong>
+                <strong>{t('Direktkontakt', 'Direct Contact')}</strong>
                 <a href={`mailto:${VEREIN_INFO.contact.email}`} className="site-footer__link">
                   {VEREIN_INFO.contact.email}
                 </a>
                 <br />
                 <a href={VEREIN_INFO.contact.phoneHref} className="site-footer__link">
-                  Tel. {VEREIN_INFO.contact.phone}
+                  {t('Tel.', 'Phone')} {VEREIN_INFO.contact.phone}
                 </a>
               </div>
             </address>
@@ -146,14 +151,14 @@ export function SiteFooter() {
 
         <div className="site-footer__bottom">
           <span>
-            © {VEREIN_INFO.name} · Vereinsregister {VEREIN_INFO.legal.registerNumber} (
-            {VEREIN_INFO.legal.registerCourt})
+            © {VEREIN_INFO.name} · {t('Vereinsregister', 'Registry')}{' '}
+            {VEREIN_INFO.legal.registerNumber} ({VEREIN_INFO.legal.registerCourt})
           </span>
           <div className="site-footer__legal">
-            <Link to="/impressum">Impressum & Bildnachweise</Link>
-            <Link to="/datenschutz">Datenschutz</Link>
+            <Link to="/impressum">{t('Impressum & Bildnachweise', 'Legal Notice & Credits')}</Link>
+            <Link to="/datenschutz">{t('Datenschutz', 'Privacy Policy')}</Link>
             <span className="site-footer__credit">
-              Entwickelt von{' '}
+              {t('Entwickelt von', 'Developed by')}{' '}
               <a href="https://karljohann.com/" target="_blank" rel="noopener noreferrer">
                 Karl Johann
               </a>

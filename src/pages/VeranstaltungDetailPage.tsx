@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Calendar, Clock, ExternalLink, MapPin, Ticket } from 'lucide-react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
+import { EN_CATEGORY_LABELS } from '../data/translationsEn';
 import { EditableText } from '../components/EditableText';
 import { RedStroke } from '../components/RedStroke';
 import './SubPages.css';
 
 export function VeranstaltungDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { isEn, t } = useLanguage();
   const events = content.chronicleEvents;
   const idx = events.findIndex((e) => e.id === id);
   const event = idx >= 0 ? events[idx] : undefined;
@@ -59,13 +61,13 @@ export function VeranstaltungDetailPage() {
               }}
             >
               <ArrowLeft size={14} aria-hidden="true" />
-              <span>Alle Veranstaltungen</span>
+              <span>{t('Alle Veranstaltungen', 'All Events')}</span>
             </Link>
           </p>
 
           <div style={{ marginBottom: '0.85rem' }}>
             <span className="exhibition-status" style={{ marginBottom: 0 }}>
-              {event.category}
+              {isEn ? EN_CATEGORY_LABELS[event.category] || event.category : event.category}
             </span>
           </div>
 
@@ -251,7 +253,7 @@ export function VeranstaltungDetailPage() {
                 </a>
               )}
               <Link to="/besuch" className="kmb-btn kmb-btn--dark">
-                <span>Fragen &amp; Anmeldung</span>
+                <span>{t('Fragen & Anmeldung', 'Questions & Registration')}</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>

@@ -3,24 +3,27 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { RedStroke } from '../components/RedStroke';
 import { FilmstripDivider } from '../components/FilmstripDivider';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import './SubPages.css';
 
 export function MuseumPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const CURRENT_PROJECTS = content.currentProjects;
   useEffect(() => {
-    document.title = 'Das Museum | Kinomuseum Berlin e. V.';
-  }, []);
+    document.title = t('Das Museum | Kinomuseum Berlin e. V.', 'The Museum | Kinomuseum Berlin e. V.');
+  }, [t]);
 
   return (
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">DAS MUSEUM</h1>
+          <h1 className="page-masthead__title">{t('DAS MUSEUM', 'THE MUSEUM')}</h1>
           <p className="page-masthead__lead">
-            Wenn der Projektor rattert und die Sehmaschine zum Leben erwacht, dann kann Kintopp vom
-            Feinsten entstehen – Kino zum Anfassen, Mitmachen und Schauen.
+            {t(
+              'Wenn der Projektor rattert und die Sehmaschine zum Leben erwacht, dann kann Kintopp vom Feinsten entstehen – Kino zum Anfassen, Mitmachen und Schauen.',
+              'When the projector clatters and the optical machine comes to life, pure cinema awakens — hands-on cinema to touch, explore, and experience.',
+            )}
           </p>
         </div>
       </section>
@@ -29,7 +32,7 @@ export function MuseumPage() {
         <div className="container two-col-editorial">
           <div>
             <h2 className="display-title" style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}>
-              VOM KELLERARCHIV ZUM KULTURVEREIN
+              {t('VOM KELLERARCHIV ZUM KULTURVEREIN', 'FROM BASEMENT ARCHIVE TO CULTURAL ASSOCIATION')}
             </h2>
             <div style={{ width: '90px', marginBottom: '1.5rem' }}>
               <RedStroke variant="short" />

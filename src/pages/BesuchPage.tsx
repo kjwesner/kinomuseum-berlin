@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { CMS_API_BASE, useSiteContent } from '../context/SiteContentContext';
+import { CMS_API_BASE } from '../context/SiteContentContext';
+import { useLanguage, useLocalizedContent } from '../context/LanguageContext';
 import { EditableText } from '../components/EditableText';
 import './SubPages.css';
 
 export function BesuchPage() {
-  const { content } = useSiteContent();
+  const content = useLocalizedContent();
+  const { t } = useLanguage();
   const VEREIN_INFO = content.vereinInfo;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -58,10 +60,12 @@ export function BesuchPage() {
     <>
       <section className="surface-dark film-grain page-masthead">
         <div className="container">
-          <h1 className="page-masthead__title">BESUCH &amp; KONTAKT</h1>
+          <h1 className="page-masthead__title">{t('BESUCH & KONTAKT', 'VISIT & CONTACT')}</h1>
           <p className="page-masthead__lead">
-            Alle wichtigen Informationen zu Standort, Öffnungszeiten, Eintritt, Anfahrt und
-            direktem Kontakt zum Kinomuseum Berlin e. V.
+            {t(
+              'Alle wichtigen Informationen zu Standort, Öffnungszeiten, Eintritt, Anfahrt und direktem Kontakt zum Kinomuseum Berlin e. V.',
+              'All essential information on location, opening hours, admission, directions, and direct contact with Kinomuseum Berlin e. V.',
+            )}
           </p>
         </div>
       </section>
@@ -83,7 +87,7 @@ export function BesuchPage() {
               <dl style={{ margin: 0, display: 'grid', gap: '1.15rem' }}>
                 <div>
                   <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
-                    Adresse
+                    {t('Adresse', 'Address')}
                   </dt>
                   <dd style={{ margin: '0.2rem 0 0' }}>
                     <EditableText
@@ -110,7 +114,7 @@ export function BesuchPage() {
 
                 <div>
                   <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
-                    Öffnungszeiten
+                    {t('Öffnungszeiten', 'Opening Hours')}
                   </dt>
                   <dd style={{ margin: '0.2rem 0 0' }}>
                     <strong>
@@ -131,7 +135,7 @@ export function BesuchPage() {
 
                 <div>
                   <dt className="cond-label" style={{ color: 'var(--kmb-red)' }}>
-                    Eintritt
+                    {t('Eintritt', 'Admission')}
                   </dt>
                   <dd style={{ margin: '0.2rem 0 0' }}>
                     <strong>
@@ -206,12 +210,15 @@ export function BesuchPage() {
               className="display-title"
               style={{ fontSize: 'var(--text-2xl)', margin: '0 0 1rem' }}
             >
-              KONTAKTFORMULAR
+              {t('KONTAKTFORMULAR', 'CONTACT FORM')}
             </h2>
             <p style={{ color: 'var(--kmb-muted-on-light)', marginBottom: '1.75rem' }}>
-              Für Fragen zu Öffnungszeiten, zur Anmeldung für das Samstagstreffen (19:45 Uhr), zu
-              Archivanfragen oder zur Mitgliedschaft. Ihre Nachricht wird direkt an unser Postfach{' '}
-              <strong>info@kinomuseumberlin.de</strong> übermittelt.
+              {t(
+                'Für Fragen zu Öffnungszeiten, zur Anmeldung für das Samstagstreffen (19:45 Uhr), zu Archivanfragen oder zur Mitgliedschaft. Ihre Nachricht wird direkt an unser Postfach ',
+                'For questions about opening hours, registration for the Saturday meeting (7:45 PM), archive inquiries, or membership. Your message is sent directly to ',
+              )}
+              <strong>info@kinomuseumberlin.de</strong>
+              {t(' übermittelt.', '.')}
             </p>
 
             <form className="kmb-form" onSubmit={handleSubmit}>
@@ -239,7 +246,7 @@ export function BesuchPage() {
               </div>
 
               <div className="kmb-field">
-                <label htmlFor="contact-email">E-Mail-Adresse *</label>
+                <label htmlFor="contact-email">{t('E-Mail-Adresse *', 'Email Address *')}</label>
                 <input
                   id="contact-email"
                   type="email"
@@ -251,7 +258,7 @@ export function BesuchPage() {
               </div>
 
               <div className="kmb-field">
-                <label htmlFor="contact-subject">Betreff</label>
+                <label htmlFor="contact-subject">{t('Betreff', 'Subject')}</label>
                 <input
                   id="contact-subject"
                   type="text"
@@ -261,7 +268,7 @@ export function BesuchPage() {
               </div>
 
               <div className="kmb-field">
-                <label htmlFor="contact-message">Nachricht *</label>
+                <label htmlFor="contact-message">{t('Nachricht *', 'Message *')}</label>
                 <textarea
                   id="contact-message"
                   required
@@ -272,7 +279,9 @@ export function BesuchPage() {
 
               <div>
                 <button type="submit" className="kmb-btn kmb-btn--dark" disabled={sending}>
-                  {sending ? 'Wird gesendet…' : 'Nachricht absenden'}
+                  {sending
+                    ? t('Wird gesendet…', 'Sending…')
+                    : t('Nachricht absenden', 'Send Message')}
                 </button>
               </div>
 
@@ -288,9 +297,15 @@ export function BesuchPage() {
 
               {submitted && (
                 <p className="notice-box" role="status">
-                  Vielen Dank! Ihre Nachricht wurde erfolgreich an{' '}
-                  <strong>info@kinomuseumberlin.de</strong> übermittelt. Wir melden uns schnellstmöglich
-                  bei Ihnen.
+                  {t(
+                    'Vielen Dank! Ihre Nachricht wurde erfolgreich an ',
+                    'Thank you! Your message has been sent to ',
+                  )}
+                  <strong>info@kinomuseumberlin.de</strong>
+                  {t(
+                    ' übermittelt. Wir melden uns schnellstmöglich bei Ihnen.',
+                    '. We will get back to you as soon as possible.',
+                  )}
                 </p>
               )}
             </form>
