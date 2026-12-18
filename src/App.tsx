@@ -5,6 +5,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
 import { PageMotionController } from './components/PageMotionController';
+import { SeoManager } from './components/SeoManager';
 import { HomePage } from './pages/HomePage';
 import { MuseumPage } from './pages/MuseumPage';
 import { SammlungPage } from './pages/SammlungPage';
@@ -78,6 +79,7 @@ export function App() {
       <LanguageProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <SeoManager />
           <AppShell />
         </BrowserRouter>
       </LanguageProvider>

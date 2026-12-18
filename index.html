@@ -9,11 +9,17 @@
     <title>Kinomuseum Berlin e. V. – Vergangenheit bewahren. Filmkultur erleben.</title>
     <meta
       name="description"
-      content="Kinomuseum Berlin e. V. – Gemeinnütziger Kulturverein zur Bewahrung und Vermittlung der Berliner Kinogeschichte, analoger Filmtechnik (8 mm bis 70 mm), historischer Filmplakate und Filmkultur."
+      content="Kinomuseum Berlin e. V. – Gemeinnütziger Kulturverein zur Bewahrung und Vermittlung der Berliner Kinogeschichte, analoger Filmtechnik (8 mm bis 70 mm), historischer Filmplakate und Filmkultur im ALEXA am Alexanderplatz."
     />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://kinomuseumberlin.de/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kinomuseumberlin.de/" />
     <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:site_name" content="Kinomuseum Berlin e. V." />
     <meta property="og:title" content="Kinomuseum Berlin e. V. – Kino ist Geschichte." />
     <meta
@@ -36,23 +42,63 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Museum",
-        "name": "Kinomuseum Berlin e. V.",
-        "description": "Gemeinnütziger Kulturverein zur Bewahrung der analogen Kinotechnik, Berliner Filmtheatergeschichte, Filmplakate und Filmformate von 8 mm bis 70 mm.",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Grunerstraße 20 (ALEXA Shopping Center, 2. Obergeschoss)",
-          "addressLocality": "Berlin",
-          "postalCode": "10179",
-          "addressCountry": "DE"
-        },
-        "telephone": "+49 177 8531571",
-        "email": "info@kinomuseumberlin.de",
-        "isAccessibleForFree": true,
-        "sameAs": [
-          "https://www.facebook.com/KinomuseumBerlin/",
-          "https://www.instagram.com/kinomuseumberlin/",
-          "https://letterboxd.com/kinomuseumbrln/"
+        "@graph": [
+          {
+            "@type": "Museum",
+            "@id": "https://kinomuseumberlin.de/#museum",
+            "name": "Kinomuseum Berlin e. V.",
+            "alternateName": "Kinomuseum Berlin",
+            "url": "https://kinomuseumberlin.de/",
+            "logo": "https://kinomuseumberlin.de/favicon-dark.png",
+            "image": "https://kinomuseumberlin.de/og-preview.jpg",
+            "foundingDate": "2008",
+            "description": "Gemeinnütziger Kulturverein zur Bewahrung der analogen Kinotechnik, Berliner Filmtheatergeschichte, Filmplakate und Filmformate von 8 mm bis 70 mm.",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Grunerstraße 20 (ALEXA Shopping Center, 2. Obergeschoss)",
+              "addressLocality": "Berlin",
+              "postalCode": "10179",
+              "addressCountry": "DE"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 52.5191,
+              "longitude": 13.4163
+            },
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": [
+                  "Monday",
+                  "Tuesday",
+                  "Wednesday",
+                  "Thursday",
+                  "Friday",
+                  "Saturday"
+                ],
+                "opens": "13:00",
+                "closes": "20:00"
+              }
+            ],
+            "telephone": "+49 177 8531571",
+            "email": "info@kinomuseumberlin.de",
+            "isAccessibleForFree": true,
+            "sameAs": [
+              "https://www.facebook.com/KinomuseumBerlin/",
+              "https://www.instagram.com/kinomuseumberlin/",
+              "https://letterboxd.com/kinomuseumbrln/"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://kinomuseumberlin.de/#website",
+            "url": "https://kinomuseumberlin.de/",
+            "name": "Kinomuseum Berlin e. V.",
+            "inLanguage": ["de", "en"],
+            "publisher": {
+              "@id": "https://kinomuseumberlin.de/#museum"
+            }
+          }
         ]
       }
     </script>
